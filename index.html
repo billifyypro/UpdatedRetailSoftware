@@ -45,9 +45,12 @@
         .inp-type { font-weight: bold; }
         .type-gold { color: #d97706; }
         .type-silver { color: #64748b; }
+        .type-custom { color: #3b82f6; }
+        .inp-amt-manual { background: #eff6ff !important; border: 1px solid #3b82f6 !important; font-weight: bold; color: #1e3a8a !important; }
  
         .btn { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
-        .btn-add { background: #f1f5f9; color: var(--primary); width: 100%; border: 1px dashed #cbd5e1; }
+        .btn-add { background: #f1f5f9; color: var(--primary); width: 100%; border: 1px dashed #cbd5e1; transition: 0.2s;}
+        .btn-add:hover { background: #e2e8f0; }
         .btn-del { background: #fee2e2; color: #ef4444; padding: 5px 10px; }
  
         .settle-box { background: #fffbeb; padding: 15px; border-radius: 8px; border: 1px solid #fcd34d; }
@@ -97,7 +100,9 @@
         .btn-copy { background: #f1f5f9; color: var(--primary); flex: 1; border: 1px solid #cbd5e1; }
  
         /* PRINT STYLES */
-        #print-area { position: fixed; top: -10000px; left: 0; width: 210mm; min-height: 297mm; background: white; color: #000; font-family: 'Times New Roman', serif; padding: 15mm; box-sizing: border-box; display:flex; flex-direction: column; justify-content: space-between; }
+        #print-area, #receipt-print-area { position: fixed; top: -10000px; left: 0; background: white; color: #000; font-family: 'Times New Roman', serif; padding: 15mm; box-sizing: border-box; display:flex; flex-direction: column; justify-content: space-between; }
+        #print-area { width: 210mm; min-height: 297mm; }
+        #receipt-print-area { width: 148mm; min-height: 210mm; } /* A5 Size for receipts */
         .p-content { flex: 1; }
         .p-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
         .p-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 20px; }
@@ -139,6 +144,23 @@
         .btn-send-all { background: #25D366; color: white; border: none; border-radius: 10px; padding: 13px; width: 100%; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
         .btn-send-all:hover { background: #1ebe5a; }
         .btn-send-all:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        /* ADVANCE & LEDGER NEW STYLES */
+        .timeline-item { padding: 15px; margin-bottom: 15px; position: relative; border: 1px solid var(--border); border-radius: 10px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .tl-date { font-size: 12px; color: var(--secondary); font-weight: 600;}
+        .tl-title { font-size: 15px; font-weight: bold; color: var(--primary); margin: 3px 0; }
+        .tl-desc { font-size: 13px; color: var(--secondary); line-height: 1.4; }
+        .tl-amt { font-size: 16px; font-weight: 800; }
+        .tl-amt.green { color: var(--success); }
+        .tl-amt.red { color: var(--danger); }
+        .tl-amt.neutral { color: var(--secondary); }
+        .badge-pill { padding: 3px 8px; border-radius: 12px; font-size: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
+        .action-btns-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; border-top: 1px dashed var(--border); padding-top: 10px; }
+        
+        .ledger-summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 15px; }
+        .l-sum-card { background: white; border: 1px solid var(--border); padding: 12px; border-radius: 8px; text-align: center; }
+        .l-sum-card span { display: block; font-size: 11px; color: var(--silver); text-transform: uppercase; font-weight: bold; margin-bottom: 4px; }
+        .l-sum-card strong { font-size: 18px; color: var(--primary); }
  
         @media(max-width: 600px) { 
             .form-grid { grid-template-columns: 1fr; } 
@@ -159,7 +181,9 @@
             <div class="dropdown-menu" id="mainMenu">
                 <button onclick="switchView('dashboard')">📈 Overview</button>
                 <button onclick="switchView('home')">🏠 New Bill</button>
+                <button onclick="openAdvanceModal()" style="color:#15803d; font-weight:700; border-top: 1px solid #eee; background: #f0fdf4;">💰 Collect Advance</button>
                 <button onclick="switchView('history')">📊 Bill History</button>
+                <button onclick="switchView('ledger')">📖 Customer Ledger</button>
                 <button onclick="switchView('settings')">⚙️ Settings</button>
                 <button onclick="openReminderModal()" style="color:#d97706; font-weight:700; border-top: 1px solid #eee;">🔔 Reminders</button>
                 <button onclick="resetForm()" style="color:red; border-top: 1px solid #eee;">✨ Clear Form</button>
@@ -184,8 +208,7 @@
                 </div>
                 
                 <h3 style="margin-top: 25px; color: var(--primary); font-size: 16px; border-bottom: 2px solid #eee; padding-bottom: 8px;">⚠️ Pending Payments (Udhaari)</h3>
-                <div class="due-list" id="dashDueList">
-                    </div>
+                <div class="due-list" id="dashDueList"></div>
             </div>
         </div>
  
@@ -195,8 +218,8 @@
                 <div class="form-grid">
                     <div class="form-group"><label>Inv No.</label><input type="text" id="invoiceNo" readonly style="background:#e2e8f0;"></div>
                     <div class="form-group"><label>Date</label><input type="date" id="billDate"></div>
-                    <div class="form-group full-width"><label>Customer Name *</label><input type="text" id="custName" placeholder="Enter Name (Required)"></div>
-                    <div class="form-group"><label>Mobile</label><input type="number" id="custMobile" placeholder="Without +91"></div>
+                    <div class="form-group full-width"><label>Customer Name *</label><input type="text" id="custName" placeholder="Enter Name (Required)" oninput="checkAdvanceBalance()"></div>
+                    <div class="form-group"><label>Mobile</label><input type="number" id="custMobile" placeholder="Without +91" oninput="checkAdvanceBalance()"></div>
                     <div class="form-group"><label>City</label><input type="text" id="custAddr"></div>
                 </div>
             </div>
@@ -209,7 +232,10 @@
                         <tbody></tbody>
                     </table>
                 </div>
-                <button class="btn btn-add" onclick="addRow('saleTable')">+ Add Item</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-add" onclick="addRow('saleTable')" style="flex:1">+ Add Item</button>
+                    <button class="btn btn-add" onclick="addCustomRow('saleTable')" style="flex:1; border-color: #3b82f6; color: #3b82f6; background: #eff6ff;">➕ Add Custom Item</button>
+                </div>
             </div>
  
             <div class="card">
@@ -263,6 +289,16 @@
                     <div class="settle-row" style="border-top:1px dashed #d97706; padding-top:10px;">
                         <span>Grand Total:</span><span class="big-total" id="valFinalAmt">₹ 0</span>
                     </div>
+
+                    <div id="advanceUseContainer" style="display:none; margin-bottom: 10px; padding: 10px; background: #f0fdf4; border: 1px dashed #bbf7d0; border-radius: 6px;">
+                        <label style="display:flex; align-items:center; gap:8px; font-weight:bold; color:#166534; font-size:13px; cursor:pointer;">
+                            <input type="checkbox" id="useAdvanceCb" onchange="calcAll()"> 
+                            Use Advance Balance (Available: ₹<span id="availAdvTxt">0</span>)
+                        </label>
+                        <div id="advInputRow" style="display:none; margin-top:8px;">
+                            <input type="number" id="useAdvanceAmt" placeholder="Enter amount to use" style="width:100%; padding:8px; border:1px solid #86efac; border-radius:4px; box-sizing: border-box;" oninput="calcAll()">
+                        </div>
+                    </div>
                     
                     <div class="settle-row"><span>Cash Paid:</span><input type="number" id="cashPaid" placeholder="0" oninput="calcAll()" style="color:green;"></div>
                     
@@ -270,7 +306,7 @@
                 </div>
                 <div style="margin-top: 15px;">
                     <label style="font-size:12px; font-weight:bold; color:#666;">📝 Shopkeeper Note:</label>
-                    <input type="text" id="privateNote" placeholder="Private note..." style="width:100%; padding:8px; border:1px solid #ddd; margin-top:5px; border-radius: 6px;">
+                    <input type="text" id="privateNote" placeholder="Private note..." style="width:100%; padding:8px; border:1px solid #ddd; margin-top:5px; border-radius: 6px; box-sizing: border-box;">
                 </div>
             </div>
             
@@ -289,6 +325,40 @@
                 <button class="btn" style="width:100%; margin-top:10px; background:#eee;" onclick="loadSavedBills()">Force Refresh List</button>
             </div>
         </div>
+
+        <div id="view-ledger" class="view-section">
+            <div class="card">
+                <div class="section-header"><h2>📖 Professional Customer Ledger</h2></div>
+                
+                <div style="display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap;">
+                    <input type="text" id="searchLedger" placeholder="Search by Name or Mobile..." oninput="loadLedger()" style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box;">
+                    <select id="ledgerFilterType" onchange="loadLedger()" style="padding: 12px; border: 1px solid #ddd; border-radius: 6px; background: white; min-width: 140px;">
+                        <option value="ALL">All Transactions</option>
+                        <option value="ADVANCE">Advance Received</option>
+                        <option value="DUE_ADDED">Due Added (Bills)</option>
+                        <option value="PAID">Payments/Cleared</option>
+                    </select>
+                </div>
+                
+                <div id="ledgerSummaryBox" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:20px; border-radius:12px; margin-bottom:20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);">
+                    <h3 id="lgCustName" style="margin:0 0 15px 0; color:var(--primary); font-size:18px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;"></h3>
+                    
+                    <div class="ledger-summary-grid">
+                        <div class="l-sum-card"><span>Total Due</span><strong id="lgSumTotalDue" style="color:var(--danger)">₹ 0</strong></div>
+                        <div class="l-sum-card"><span>Total Paid</span><strong id="lgSumTotalPaid" style="color:var(--success)">₹ 0</strong></div>
+                        <div class="l-sum-card"><span>Total Advance</span><strong id="lgSumTotalAdv" style="color:#d97706">₹ 0</strong></div>
+                    </div>
+                    
+                    <div class="ledger-summary-grid" style="margin-top:10px;">
+                        <div class="l-sum-card" style="background:#fef2f2; border-color:#fecaca;"><span>Remaining Due</span><strong id="lgDueAvail" style="color:var(--danger)">₹ 0</strong></div>
+                        <div class="l-sum-card" style="background:#f0fdf4; border-color:#bbf7d0;"><span>Remaining Adv</span><strong id="lgAdvAvail" style="color:var(--success)">₹ 0</strong></div>
+                        <div class="l-sum-card"><span>Pending Bills</span><strong id="lgPendingBillsCount" style="color:var(--primary)">0</strong></div>
+                    </div>
+                </div>
+
+                <div id="ledgerTimeline" style="padding-top:10px;"></div>
+            </div>
+        </div>
  
         <div id="view-settings" class="view-section">
             <div class="card">
@@ -300,7 +370,7 @@
  
             <div class="card">
                 <div class="section-header"><h2 style="color:var(--accent)">💾 Backup & Restore</h2></div>
-                <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Download all your bills and settings as a secure JSON file.</p>
+                <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Download all your bills, ledger, and settings as a secure JSON file.</p>
                 
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <button class="btn" style="flex:1; background:#dcfce7; color:#166534; border:1px solid #86efac; min-width:140px;" onclick="exportJSONData()">📥 Download JSON</button>
@@ -311,8 +381,7 @@
         </div>
     </div>
  
-    <div class="modal-overlay" id="reminderModal" onclick="closeReminderModalIfOutside(event)">
-        <div class="reminder-modal">
+    <div class="modal-overlay" id="reminderModal" onclick="closeReminderModalIfOutside(event)"><div class="reminder-modal">
             <div class="reminder-header">
                 <div>
                     <h2>🔔 Send Reminders</h2>
@@ -323,8 +392,7 @@
                     <button class="reminder-close" onclick="closeReminderModal()">✕</button>
                 </div>
             </div>
-            <div class="reminder-body" id="reminderBody">
-                </div>
+            <div class="reminder-body" id="reminderBody"></div>
             <div class="reminder-footer">
                 <button class="btn-send-all" id="btnSendAll" onclick="sendAllReminders()">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
@@ -334,8 +402,61 @@
             </div>
         </div>
     </div>
+
+    <div class="modal-overlay" id="advanceModal" onclick="closeAdvanceModalIfOutside(event)">
+        <div class="reminder-modal" style="max-width: 400px; margin: auto; height: auto; border-radius: 12px; transform: translateY(0); animation: none; position: relative;">
+            <div class="reminder-header"><h2>💰 Collect Advance</h2><button class="reminder-close" onclick="closeAdvanceModal()">✕</button></div>
+            <div style="padding: 15px;">
+                <div class="form-group"><label>Customer Name *</label><input type="text" id="advCustName"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Mobile Number *</label><input type="number" id="advCustMobile"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Advance Amount (₹) *</label><input type="number" id="advAmt"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Payment Mode</label>
+                    <select id="advMode" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:6px;">
+                        <option>Cash</option><option>UPI</option><option>Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-top:10px;"><label>Note / Reason</label><input type="text" id="advNote"></div>
+                <button class="btn btn-primary" style="width:100%; margin-top:15px; background:#15803d;" onclick="saveAdvance()">✅ Save Advance</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="payDueModal" onclick="closePayDueModalIfOutside(event)">
+        <div class="reminder-modal" style="max-width: 400px; margin: auto; height: auto; border-radius: 12px; transform: translateY(0); animation: none; position: relative;">
+            <div class="reminder-header"><h2>💸 Clear Due Payment</h2><button class="reminder-close" onclick="closePayDueModal()">✕</button></div>
+            <div style="padding: 15px;">
+                <input type="hidden" id="pdBillId">
+                <p style="font-size:13px; color:#666; margin-bottom:15px;">Pending Balance: <strong id="pdPendingAmt" style="color:red;"></strong></p>
+                <div class="form-group"><label>Paying Amount (₹) *</label><input type="number" id="pdAmt"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Payment Mode</label>
+                    <select id="pdMode" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:6px;">
+                        <option>Cash</option><option>UPI</option><option>Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-top:10px;"><label>Note</label><input type="text" id="pdNote" placeholder="e.g. Cleared by relative"></div>
+                <button class="btn btn-primary" style="width:100%; margin-top:15px; background:#15803d;" onclick="saveDuePayment()">✅ Save Payment</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editLedgerModal" onclick="closeEditLedgerModalIfOutside(event)">
+        <div class="reminder-modal" style="max-width: 400px; margin: auto; height: auto; border-radius: 12px; transform: translateY(0); animation: none; position: relative;">
+            <div class="reminder-header"><h2>✏️ Edit Ledger Entry</h2><button class="reminder-close" onclick="closeEditLedgerModal()">✕</button></div>
+            <div style="padding: 15px;">
+                <input type="hidden" id="editLedgerId">
+                <div class="form-group"><label>Edit Amount (₹) *</label><input type="number" id="editLedgerAmt"></div>
+                <div class="form-group" style="margin-top:10px;"><label>Payment Mode</label>
+                    <select id="editLedgerMode" style="width:100%; padding:10px; border:1px solid #e2e8f0; border-radius:6px;">
+                        <option>Cash</option><option>UPI</option><option>Bank Transfer</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-top:10px;"><label>Add Note (Audit Trail will be saved)</label><input type="text" id="editLedgerNote" placeholder="e.g. Corrected amount mistake"></div>
+                <button class="btn btn-primary" style="width:100%; margin-top:15px; background:#d97706;" onclick="saveLedgerEdit()">✅ Update Entry</button>
+            </div>
+        </div>
+    </div>
  
-    <div id="loadingOverlay" class="loading-overlay">⏳ Generating PDF Invoice & Opening Share Menu...</div>
+    <div id="loadingOverlay" class="loading-overlay">⏳ Processing Document...</div>
  
     <div id="print-area">
         <div class="p-content">
@@ -372,31 +493,56 @@
                 <table class="p-totals-table">
                     <tr><td>Total Sale Amount:</td><td><span id="p-valSaleTotal"></span></td></tr>
                     <tr id="p-rowJamaAmt" style="display:none; color:#b91c1c;"><td>Less: Old Gold Returns:</td><td><span id="p-valJamaTotal"></span></td></tr>
-                    
                     <tr><td colspan="2"><hr></td></tr>
-                    
                     <tr><td><strong>Grand Total:</strong></td><td><span id="p-valGrand" class="p-val-box"></span></td></tr>
+                    <tr id="p-rowAdvUsed" style="display:none; color:#15803d;"><td>Less Advance Used:</td><td><span id="p-valAdvUsed"></span></td></tr>
                     <tr><td>Less Paid:</td><td><span id="p-valPaid"></span></td></tr>
                     <tr><td><strong>Balance Due:</strong></td><td><span id="p-valBalance" class="p-val-box" style="border-color:red; color:red;"></span></td></tr>
-                    
-                    <tr>
-                        <td colspan="2" style="text-align:right; font-size:11px; padding-top:8px; color:#444;">
-                            Current Rates: <span id="p-valRateG"></span>
-                        </td>
-                    </tr>
+                    <tr><td colspan="2" style="text-align:right; font-size:11px; padding-top:8px; color:#444;">Current Rates: <span id="p-valRateG"></span></td></tr>
                 </table>
             </div>
         </div>
         <div class="rate-footer"></div>
     </div>
+
+    <div id="receipt-print-area">
+        <div style="border: 2px solid #000; padding: 20px; height: 100%; box-sizing: border-box; display: flex; flex-direction: column;">
+            <div style="text-align:center; border-bottom: 2px dashed #000; padding-bottom: 15px; margin-bottom: 20px;">
+                <h1 id="r-shopName" style="margin:0; font-size: 22px; text-transform:uppercase;">SHOP NAME</h1>
+                <div id="r-shopAddr" style="font-size: 13px; margin-top: 5px;">Shop Address</div>
+                <div id="r-title" style="margin-top: 15px; display:inline-block; border:1px solid #000; padding: 5px 15px; font-weight:bold; font-size:16px;">PAYMENT RECEIPT</div>
+            </div>
+            
+            <div style="font-size: 14px; margin-bottom: 25px; line-height: 1.8;">
+                <div style="display:flex; justify-content:space-between;"><strong>Receipt No:</strong> <span id="r-id"></span></div>
+                <div style="display:flex; justify-content:space-between;"><strong>Date & Time:</strong> <span id="r-datetime"></span></div>
+                <div style="display:flex; justify-content:space-between;"><strong>Received From:</strong> <span id="r-custName" style="font-weight:bold; text-transform:uppercase;"></span></div>
+                <div style="display:flex; justify-content:space-between;"><strong>Mobile No:</strong> <span id="r-custMob"></span></div>
+                <div style="display:flex; justify-content:space-between; margin-top:10px; border-top:1px solid #ddd; padding-top:10px;">
+                    <strong>Payment Mode:</strong> <span id="r-mode"></span>
+                </div>
+                <div id="r-refRow" style="display:none; justify-content:space-between;"><strong>Reference/Note:</strong> <span id="r-note"></span></div>
+            </div>
+            
+            <div style="background: #f8f8f8; border: 1px solid #000; padding: 15px; text-align:center; margin-bottom: 30px;">
+                <div style="font-size:12px; margin-bottom:5px;">Amount Received</div>
+                <div id="r-amount" style="font-size:26px; font-weight:bold;">₹ 0</div>
+            </div>
+            
+            <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:flex-end;">
+                <div style="font-size:11px; color:#555;">Computer Generated Receipt</div>
+                <div style="text-align:center; width:120px;">
+                    <div style="border-bottom: 1px solid #000; height:40px;"></div>
+                    <div style="font-size:12px; margin-top:5px; font-weight:bold;">Authorized Signatory</div>
+                </div>
+            </div>
+        </div>
+    </div>
  
     <script>
-        // VARIABLE ADDED TO TRACK EDIT STATE
         let currentEditingBillId = null;
 
-        window.onload = function() {
-            initialize();
-        };
+        window.onload = function() { initialize(); };
  
         function initialize() {
             setInterval(() => {
@@ -407,7 +553,7 @@
             document.getElementById('shopName').value = localStorage.getItem('jewelleryShopName') || '';
             document.getElementById('shopAddr').value = localStorage.getItem('jewelleryShopAddr') || '';
             resetForm();
-            loadDashboard(); // Load dashboard stats initially
+            loadDashboard(); 
         }
  
         function toggleMenu() { document.getElementById('mainMenu').classList.toggle('show'); }
@@ -417,35 +563,29 @@
             toggleMenu();
             if(v === 'history') loadSavedBills();
             if(v === 'dashboard') loadDashboard();
+            if(v === 'ledger') { document.getElementById('searchLedger').value=''; loadLedger(); }
         }
  
         /* --- DASHBOARD LOGIC --- */
         function loadDashboard() {
             let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
-            
-            let totalDueAmount = 0;
-            let dueBillsArray = [];
+            let totalDueAmount = 0; let dueBillsArray = [];
             
             bills.forEach(b => {
-                let bal = (parseFloat(b.netTotal) || 0) - (parseFloat(b.paid) || 0);
+                let bal = (parseFloat(b.netTotal) || 0) - (parseFloat(b.paid) || 0) - (parseFloat(b.advUsed) || 0);
                 if (bal > 0) {
                     totalDueAmount += bal;
-                    let billDate = new Date(b.date);
-                    let today = new Date();
-                    let diffTime = Math.abs(today - billDate);
-                    let diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                    let billDate = new Date(b.date); let today = new Date();
+                    let diffTime = Math.abs(today - billDate); let diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
                     dueBillsArray.push({ ...b, calculatedBal: bal, diffDays: diffDays });
                 }
             });
             
             document.getElementById('dashTotalBills').innerText = bills.length;
             document.getElementById('dashTotalDue').innerText = "₹ " + totalDueAmount.toLocaleString('en-IN', {maximumFractionDigits: 0});
-            
             dueBillsArray.sort((a, b) => b.diffDays - a.diffDays);
             
-            const dueListElement = document.getElementById('dashDueList');
-            dueListElement.innerHTML = '';
-            
+            const dueListElement = document.getElementById('dashDueList'); dueListElement.innerHTML = '';
             if (dueBillsArray.length === 0) {
                 dueListElement.innerHTML = '<div style="text-align:center; padding:20px; background:#f0fdf4; color:#15803d; border-radius:8px; border:1px solid #bbf7d0;">🎉 Badhiya! No pending udhaari.</div>';
             } else {
@@ -453,33 +593,22 @@
                     let daysText = b.diffDays === 0 ? 'Today' : `${b.diffDays} Days ago`;
                     dueListElement.innerHTML += `
                         <div class="due-item">
-                            <div class="due-info">
-                                <h4>${b.cust}</h4>
-                                <p>${b.inv} | Date: ${b.date}</p>
-                            </div>
-                            <div class="due-amt">
-                                <div class="amt">₹ ${b.calculatedBal.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>
-                                <div class="days">⏱️ ${daysText}</div>
-                            </div>
-                        </div>
-                    `;
+                            <div class="due-info"><h4>${b.cust}</h4><p>${b.inv} | Date: ${b.date}</p></div>
+                            <div class="due-amt"><div class="amt">₹ ${b.calculatedBal.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div><div class="days">⏱️ ${daysText}</div></div>
+                        </div>`;
                 });
             }
         }
  
         function saveSettings() {
-            const name = document.getElementById('shopName').value;
-            const addr = document.getElementById('shopAddr').value;
-            localStorage.setItem('jewelleryShopName', name);
-            localStorage.setItem('jewelleryShopAddr', addr);
+            const name = document.getElementById('shopName').value; const addr = document.getElementById('shopAddr').value;
+            localStorage.setItem('jewelleryShopName', name); localStorage.setItem('jewelleryShopAddr', addr);
             alert("Settings Saved!"); switchView('home');
         }
  
         function toggleKaccha() {
-            const isKacchaGold = document.getElementById('useKaccha').checked;
-            const isKacchaSilver = document.getElementById('useKacchaSilver').checked;
-            document.getElementById('kacchaInputs').style.display = (isKacchaGold || isKacchaSilver) ? 'block' : 'none';
-            calcAll();
+            const isKacchaGold = document.getElementById('useKaccha').checked; const isKacchaSilver = document.getElementById('useKacchaSilver').checked;
+            document.getElementById('kacchaInputs').style.display = (isKacchaGold || isKacchaSilver) ? 'block' : 'none'; calcAll();
         }
  
         function resetForm() {
@@ -487,81 +616,71 @@
             document.getElementById('billDate').value = new Date().toISOString().split("T")[0];
             document.getElementById('invoiceNo').value = "INV-" + Date.now().toString().slice(-6);
             ['custName','custMobile','custAddr','todaysRate','silverRate','kacchaRate','kacchaSilverRate','cashPaid','privateNote'].forEach(i => document.getElementById(i).value = '');
-            document.getElementById('useKaccha').checked = false;
-            document.getElementById('useKacchaSilver').checked = false;
-            toggleKaccha();
+            document.getElementById('useKaccha').checked = false; document.getElementById('useKacchaSilver').checked = false;
             
-            document.querySelector('#saleTable tbody').innerHTML = '';
-            document.querySelector('#jamaTable tbody').innerHTML = '';
-            addRow('saleTable');
-            calcAll();
+            if(document.getElementById('advanceUseContainer')) {
+                document.getElementById('advanceUseContainer').style.display = 'none';
+                document.getElementById('useAdvanceCb').checked = false; document.getElementById('useAdvanceAmt').value = '';
+            }
+            toggleKaccha(); document.querySelector('#saleTable tbody').innerHTML = ''; document.querySelector('#jamaTable tbody').innerHTML = '';
+            addRow('saleTable'); calcAll();
         }
  
         function addRow(tid) {
             const tr = document.createElement('tr');
-            tr.innerHTML = `<td>
-                                <select class="inp-type" onchange="colorType(this); calcAll()">
-                                    <option value="G">Gold</option>
-                                    <option value="S">Silver</option>
-                                </select>
-                            </td>
-                            <td><input type="text" class="inp-name" placeholder="Item"></td>
-                            <td><input type="number" class="inp-wt" placeholder="Wt" oninput="calcAll()"></td>
-                            <td><input type="number" class="inp-pur" placeholder="%" oninput="calcAll()"></td>
-                            <td><input type="text" class="out-fine" readonly value="0.000" tabindex="-1" style="background:#eee"></td>
-                            <td><input type="text" class="out-amt" readonly value="0" tabindex="-1" style="background:#eee; font-weight:bold;"></td>
-                            <td><button class="btn-del" onclick="delRow(this)">×</button></td>`;
-            document.querySelector(`#${tid} tbody`).appendChild(tr);
-            colorType(tr.querySelector('select'));
+            tr.innerHTML = `<td><select class="inp-type" onchange="colorType(this); calcAll()"><option value="G">Gold</option><option value="S">Silver</option></select></td>
+                            <td><input type="text" class="inp-name" placeholder="Item"></td><td><input type="number" class="inp-wt" placeholder="Wt" oninput="calcAll()"></td>
+                            <td><input type="number" class="inp-pur" placeholder="%" oninput="calcAll()"></td><td><input type="text" class="out-fine" readonly value="0.000" tabindex="-1" style="background:#eee"></td>
+                            <td><input type="text" class="out-amt" readonly value="0" tabindex="-1" style="background:#eee; font-weight:bold;"></td><td><button class="btn-del" onclick="delRow(this)">×</button></td>`;
+            document.querySelector(`#${tid} tbody`).appendChild(tr); colorType(tr.querySelector('select'));
         }
+
+        function addCustomRow(tid) {
+            const tr = document.createElement('tr'); tr.className = 'custom-row';
+            tr.innerHTML = `<td><select class="inp-type" onchange="colorType(this); calcAll()"><option value="C">Custom</option><option value="G">Gold</option><option value="S">Silver</option></select></td>
+                            <td><input type="text" class="inp-name" placeholder="Enter Custom Item"></td><td><input type="text" class="inp-wt" value="-" readonly tabindex="-1" style="background:#eee; color:#999; text-align:center;"></td>
+                            <td><input type="text" class="inp-pur" value="-" readonly tabindex="-1" style="background:#eee; color:#999; text-align:center;"></td><td><input type="text" class="out-fine" readonly value="-" tabindex="-1" style="background:#eee; color:#999; text-align:center;"></td>
+                            <td><input type="number" class="out-amt inp-amt-manual" placeholder="Amt" oninput="calcAll()"></td><td><button class="btn-del" onclick="delRow(this)">×</button></td>`;
+            document.querySelector(`#${tid} tbody`).appendChild(tr); colorType(tr.querySelector('select'));
+        }
+
         function delRow(btn) { btn.closest('tr').remove(); calcAll(); }
-        function colorType(sel) { sel.className = 'inp-type ' + (sel.value === 'G' ? 'type-gold' : 'type-silver'); }
+        function colorType(sel) { sel.className = 'inp-type ' + (sel.value === 'G' ? 'type-gold' : (sel.value === 'S' ? 'type-silver' : 'type-custom')); }
         
         function calcAll() {
-            const displayRateRaw = parseFloat(document.getElementById('todaysRate').value) || 0;
-            const kacchaRateRaw = parseFloat(document.getElementById('kacchaRate').value) || 0;
-            const silverRateRaw = parseFloat(document.getElementById('silverRate').value) || 0;
-            const kacchaSilverRateRaw = parseFloat(document.getElementById('kacchaSilverRate').value) || 0;
- 
-            const displayRatePerGm = displayRateRaw / 10;
-            const kacchaRatePerGm = kacchaRateRaw / 10;
-            const displaySilverRatePerGm = silverRateRaw / 1000; 
-            const kacchaSilverRatePerGm = kacchaSilverRateRaw / 1000; 
- 
-            const useKacchaGold = document.getElementById('useKaccha').checked;
-            const useKacchaSilver = document.getElementById('useKacchaSilver').checked;
-            
+            const displayRateRaw = parseFloat(document.getElementById('todaysRate').value) || 0; const kacchaRateRaw = parseFloat(document.getElementById('kacchaRate').value) || 0;
+            const silverRateRaw = parseFloat(document.getElementById('silverRate').value) || 0; const kacchaSilverRateRaw = parseFloat(document.getElementById('kacchaSilverRate').value) || 0;
+            const displayRatePerGm = displayRateRaw / 10; const kacchaRatePerGm = kacchaRateRaw / 10;
+            const displaySilverRatePerGm = silverRateRaw / 1000; const kacchaSilverRatePerGm = kacchaSilverRateRaw / 1000; 
+            const useKacchaGold = document.getElementById('useKaccha').checked; const useKacchaSilver = document.getElementById('useKacchaSilver').checked;
             const jamaGoldRateToUse = (useKacchaGold && kacchaRateRaw > 0) ? kacchaRatePerGm : displayRatePerGm;
             const jamaSilverRateToUse = (useKacchaSilver && kacchaSilverRateRaw > 0) ? kacchaSilverRatePerGm : displaySilverRatePerGm;
  
             const processTable = (tid, goldRateForThisTable) => {
                 let fineSum = 0; let amtSum = 0;
                 document.querySelectorAll(`#${tid} tbody tr`).forEach(row => {
-                    const type = row.querySelector('.inp-type').value; 
-                    const wt = parseFloat(row.querySelector('.inp-wt').value) || 0;
-                    const pur = parseFloat(row.querySelector('.inp-pur').value) || 0;
-                    
-                    const fine = wt * (pur / 100);
-                    row.querySelector('.out-fine').value = fine.toFixed(3);
-                    
-                    let currentRate = (type === 'G') ? goldRateForThisTable : ((tid === 'saleTable') ? displaySilverRatePerGm : jamaSilverRateToUse);
-                    const amt = Math.round(fine * currentRate);
-                    row.querySelector('.out-amt').value = amt;
-                    
-                    fineSum += fine; amtSum += amt;
+                    const isCustom = row.classList.contains('custom-row');
+                    if(isCustom) { const amt = parseFloat(row.querySelector('.out-amt').value) || 0; amtSum += amt; } else {
+                        const type = row.querySelector('.inp-type').value; const wt = parseFloat(row.querySelector('.inp-wt').value) || 0; const pur = parseFloat(row.querySelector('.inp-pur').value) || 0;
+                        const fine = wt * (pur / 100); row.querySelector('.out-fine').value = fine.toFixed(3);
+                        let currentRate = (type === 'G') ? goldRateForThisTable : ((tid === 'saleTable') ? displaySilverRatePerGm : jamaSilverRateToUse);
+                        const amt = Math.round(fine * currentRate); row.querySelector('.out-amt').value = amt; fineSum += fine; amtSum += amt;
+                    }
                 });
                 return { fine: fineSum, amt: amtSum };
             };
  
-            const sale = processTable('saleTable', displayRatePerGm);
-            const jama = processTable('jamaTable', jamaGoldRateToUse);
- 
-            const netFine = sale.fine - jama.fine;
-            const netAmt = sale.amt - jama.amt;
- 
-            const paid = Math.round(parseFloat(document.getElementById('cashPaid').value)||0);
-            const balance = netAmt - paid;
+            const sale = processTable('saleTable', displayRatePerGm); const jama = processTable('jamaTable', jamaGoldRateToUse);
+            const netFine = sale.fine - jama.fine; const netAmt = sale.amt - jama.amt;
             
+            const useAdvCb = document.getElementById('useAdvanceCb'); let advUsedAmt = 0;
+            if(useAdvCb && useAdvCb.checked) {
+                document.getElementById('advInputRow').style.display = 'block'; advUsedAmt = parseFloat(document.getElementById('useAdvanceAmt').value) || 0;
+                const avail = parseFloat(document.getElementById('availAdvTxt').innerText) || 0;
+                if(advUsedAmt > avail) advUsedAmt = avail; if(advUsedAmt > netAmt) advUsedAmt = netAmt; 
+            } else { if(document.getElementById('advInputRow')) document.getElementById('advInputRow').style.display = 'none'; }
+ 
+            const paid = Math.round(parseFloat(document.getElementById('cashPaid').value)||0); const balance = netAmt - paid - advUsedAmt;
             document.getElementById('valNetFine').innerText = netFine.toFixed(3) + " g";
             document.getElementById('valFinalAmt').innerText = "₹ " + netAmt.toLocaleString('en-IN', {maximumFractionDigits: 0});
             document.getElementById('valBalance').innerText = "₹ " + balance.toLocaleString('en-IN', {maximumFractionDigits: 0});
@@ -571,26 +690,345 @@
             const txt = `Bill: ${document.getElementById('valFinalAmt').innerText}\nDue: ${document.getElementById('valBalance').innerText}\nThanks!`;
             navigator.clipboard.writeText(txt).then(() => alert("Copied!"));
         }
- 
+
+        /* --- ADVANCE COLLECTION --- */
+        function getCustomerAdvanceBalance(mob, name) {
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]'); let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
+            let advanceReceived = 0; let advanceUsed = 0;
+            const isMatch = (item) => { if (mob && item.mob === mob) return true; if (!mob && name && item.cust && item.cust.toLowerCase() === name) return true; return false; };
+            ledger.forEach(l => { if (l.type === 'ADVANCE_RECV' && isMatch(l)) advanceReceived += parseFloat(l.amt) || 0; });
+            bills.forEach(b => { if (isMatch(b) && b.advUsed) advanceUsed += parseFloat(b.advUsed) || 0; });
+            return advanceReceived - advanceUsed;
+        }
+
+        function checkAdvanceBalance() {
+            const mob = document.getElementById('custMobile').value.trim(); const name = document.getElementById('custName').value.trim().toLowerCase();
+            if(!mob && !name) { document.getElementById('advanceUseContainer').style.display = 'none'; return; }
+            const bal = getCustomerAdvanceBalance(mob, name);
+            if(bal > 0) {
+                document.getElementById('advanceUseContainer').style.display = 'block'; document.getElementById('availAdvTxt').innerText = bal; document.getElementById('useAdvanceAmt').max = bal;
+            } else {
+                if(document.getElementById('advanceUseContainer').style.display === 'block') { document.getElementById('advanceUseContainer').style.display = 'none'; document.getElementById('useAdvanceCb').checked = false; }
+            }
+            calcAll();
+        }
+
+        function openAdvanceModal() {
+            document.getElementById('mainMenu').classList.remove('show'); document.getElementById('advCustName').value = '';
+            document.getElementById('advCustMobile').value = ''; document.getElementById('advAmt').value = ''; document.getElementById('advNote').value = ''; document.getElementById('advanceModal').style.display = 'flex';
+        }
+        function closeAdvanceModal() { document.getElementById('advanceModal').style.display = 'none'; }
+        function closeAdvanceModalIfOutside(e) { if(e.target === document.getElementById('advanceModal')) closeAdvanceModal(); }
+
+        function saveAdvance() {
+            const name = document.getElementById('advCustName').value.trim(); const mob = document.getElementById('advCustMobile').value.trim(); const amt = parseFloat(document.getElementById('advAmt').value)||0;
+            if(!name || amt <= 0) { alert("Name and valid amount are required!"); return; }
+
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            ledger.push({
+                id: Date.now().toString(), type: 'ADVANCE_RECV', cust: name, mob: mob, amt: amt,
+                mode: document.getElementById('advMode').value, note: document.getElementById('advNote').value,
+                date: new Date().toISOString().split('T')[0], timestamp: Date.now(), time: new Date().toLocaleTimeString('en-US', {hour12: true, hour:'2-digit', minute:'2-digit'})
+            });
+            localStorage.setItem('jewelleryLedger', JSON.stringify(ledger));
+            closeAdvanceModal(); checkAdvanceBalance();
+            if(document.getElementById('view-ledger').classList.contains('active')) loadLedger();
+            alert("Advance Collected Successfully!");
+        }
+
+        /* --- PROFESSIONAL LEDGER MODULE --- */
+        function loadLedger() {
+            const query = document.getElementById('searchLedger').value.trim().toLowerCase();
+            const filterType = document.getElementById('ledgerFilterType').value;
+            const timeline = document.getElementById('ledgerTimeline');
+            const summary = document.getElementById('ledgerSummaryBox');
+            timeline.innerHTML = '';
+            
+            if(query.length < 2) {
+                summary.style.display = 'none';
+                timeline.innerHTML = '<div style="text-align:center; padding:30px; color:#94a3b8; font-size:15px;">🔍 Type at least 2 characters (Name or Mobile) to search customer ledger...</div>';
+                return;
+            }
+
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            
+            // Find matched customer specifically to group their true timeline
+            let matchedBills = bills.filter(b => (b.cust||'').toLowerCase().includes(query) || (b.mob||'').includes(query) || (b.inv||'').toLowerCase().includes(query));
+            let matchedLedger = ledger.filter(l => (l.cust||'').toLowerCase().includes(query) || (l.mob||'').includes(query));
+            
+            if(matchedBills.length === 0 && matchedLedger.length === 0) {
+                summary.style.display = 'none';
+                timeline.innerHTML = '<div style="text-align:center; padding:30px; color:#ef4444; font-size:15px;">❌ No records found for this customer.</div>';
+                return;
+            }
+
+            // Extract primary target info to anchor timeline
+            let targetCust = matchedBills.length ? matchedBills[0].cust : matchedLedger[0].cust;
+            let targetMob = matchedBills.length ? matchedBills[0].mob : matchedLedger[0].mob;
+
+            let allEvents = [];
+            
+            // 1. Process Bills for this customer
+            bills.forEach(b => {
+                if(b.cust === targetCust || (targetMob && b.mob === targetMob)) {
+                    let bTime = b.timestamp || (b.date ? new Date(b.date).getTime() : 0);
+                    let bTimeStr = b.time || '';
+                    
+                    // Base Bill Created Event
+                    allEvents.push({ type: 'BILL_CREATED', id: b.id, refInv: b.inv, date: b.date, time: bTimeStr, timestamp: bTime, amt: parseFloat(b.netTotal)||0, note: b.note||'', obj: b });
+                    
+                    // If Advance was used in this bill
+                    if(b.advUsed && parseFloat(b.advUsed) > 0) {
+                        allEvents.push({ type: 'ADVANCE_USED', id: b.id+'_adv', refInv: b.inv, date: b.date, time: bTimeStr, timestamp: bTime + 1, amt: parseFloat(b.advUsed)||0, note: `Adjusted in ${b.inv}` });
+                    }
+                    
+                    // If Cash Paid on this bill
+                    if(b.paid && parseFloat(b.paid) > 0) {
+                        allEvents.push({ type: 'BILL_PAID', id: b.id+'_paid', refInv: b.inv, date: b.date, time: bTimeStr, timestamp: bTime + 2, amt: parseFloat(b.paid)||0, note: `Paid during bill creation` });
+                    }
+                }
+            });
+
+            // 2. Process Ledger for this customer
+            ledger.forEach(l => {
+                if(l.cust === targetCust || (targetMob && l.mob === targetMob)) {
+                    let lTime = l.timestamp || (l.date ? new Date(l.date).getTime() : 0);
+                    let lTimeStr = l.time || '';
+                    allEvents.push({ type: l.type, id: l.id, date: l.date, time: lTimeStr, timestamp: lTime, amt: parseFloat(l.amt)||0, mode: l.mode||'', note: l.note||'', obj: l });
+                }
+            });
+
+            // Sort chronologically ascending to calculate running balances
+            allEvents.sort((a,b) => a.timestamp - b.timestamp);
+
+            let runDue = 0; let runAdv = 0; let sumPaid = 0; let sumAdv = 0; let sumDue = 0; let pendingBillsCount = 0;
+
+            allEvents.forEach(e => {
+                if(e.type === 'BILL_CREATED') { runDue += e.amt; sumDue += e.amt; pendingBillsCount++; }
+                else if(e.type === 'ADVANCE_USED') { runDue -= e.amt; runAdv -= e.amt; if(runDue<0) runDue=0; if(runAdv<0) runAdv=0; }
+                else if(e.type === 'BILL_PAID') { runDue -= e.amt; sumPaid += e.amt; if(runDue<0) runDue=0; }
+                else if(e.type === 'ADVANCE_RECV') { runAdv += e.amt; sumAdv += e.amt; }
+                else if(e.type === 'DUE_CLEARED') { runDue -= e.amt; sumPaid += e.amt; if(runDue<0) runDue=0; }
+                
+                // Store running balances in event
+                e.runDue = runDue; e.runAdv = runAdv;
+            });
+            
+            // Pending bills logic fix (if due is 0, bills are cleared)
+            if(runDue <= 0) pendingBillsCount = 0;
+
+            summary.style.display = 'block';
+            document.getElementById('lgCustName').innerText = targetCust + (targetMob ? ` (${targetMob})` : '');
+            document.getElementById('lgSumTotalDue').innerText = '₹ ' + sumDue.toLocaleString('en-IN');
+            document.getElementById('lgSumTotalPaid').innerText = '₹ ' + sumPaid.toLocaleString('en-IN');
+            document.getElementById('lgSumTotalAdv').innerText = '₹ ' + sumAdv.toLocaleString('en-IN');
+            document.getElementById('lgDueAvail').innerText = '₹ ' + runDue.toLocaleString('en-IN');
+            document.getElementById('lgAdvAvail').innerText = '₹ ' + runAdv.toLocaleString('en-IN');
+            document.getElementById('lgPendingBillsCount').innerText = pendingBillsCount;
+
+            // Sort descending for Timeline Display
+            allEvents.sort((a,b) => b.timestamp - a.timestamp);
+            
+            // Apply Filters
+            let displayEvents = allEvents;
+            if(filterType === 'ADVANCE') displayEvents = allEvents.filter(e => e.type === 'ADVANCE_RECV' || e.type === 'ADVANCE_USED');
+            if(filterType === 'DUE_ADDED') displayEvents = allEvents.filter(e => e.type === 'BILL_CREATED');
+            if(filterType === 'PAID') displayEvents = allEvents.filter(e => e.type === 'BILL_PAID' || e.type === 'DUE_CLEARED');
+
+            displayEvents.forEach(e => {
+                let badge = '', title = '', desc = '', color = 'neutral', amtStr = '';
+                let actionHTML = '';
+
+                if(e.type === 'BILL_CREATED') {
+                    badge = 'Billed'; title = `Invoice Created: ${e.refInv}`; desc = e.note ? `Note: ${e.note}` : 'Purchase made';
+                    color = 'red'; amtStr = `+ ₹${e.amt.toLocaleString('en-IN')}`;
+                    actionHTML = `<button class="btn-icon" style="background:#f1f5f9; border:1px solid #cbd5e1; color:var(--primary); font-size:12px;" onclick="shareInvoicePDF('${e.id}')">📄 Download Bill</button>`;
+                }
+                else if(e.type === 'ADVANCE_USED') {
+                    badge = 'Adv Used'; title = 'Advance Adjusted'; desc = e.note;
+                    color = 'green'; amtStr = `- ₹${e.amt.toLocaleString('en-IN')}`;
+                }
+                else if(e.type === 'BILL_PAID') {
+                    badge = 'Paid'; title = 'Paid during Purchase'; desc = `Adjusted in ${e.refInv}`;
+                    color = 'green'; amtStr = `- ₹${e.amt.toLocaleString('en-IN')}`;
+                }
+                else if(e.type === 'ADVANCE_RECV') {
+                    badge = 'Advance'; title = 'Advance Received'; desc = `Mode: ${e.mode} ${e.note ? '| '+e.note : ''}`;
+                    color = 'green'; amtStr = `+ ₹${e.amt.toLocaleString('en-IN')}`;
+                    actionHTML = `
+                        <button class="btn-icon" style="background:#f1f5f9; border:1px solid #cbd5e1; color:var(--primary); font-size:12px;" onclick="triggerReceipt('${e.id}', 'pdf')">📄 PDF</button>
+                        <button class="btn-icon btn-wa-solid" style="font-size:12px; padding: 4px 8px;" onclick="triggerReceipt('${e.id}', 'wa')">WhatsApp</button>
+                        <button class="btn-icon" style="background:var(--secondary); color:white; font-size:12px;" onclick="openEditLedger('${e.id}')">✏️ Edit</button>
+                    `;
+                }
+                else if(e.type === 'DUE_CLEARED') {
+                    badge = 'Due Cleared'; title = 'Due Payment Cleared'; desc = `Mode: ${e.mode} ${e.note ? '| '+e.note : ''}`;
+                    color = 'green'; amtStr = `- ₹${e.amt.toLocaleString('en-IN')}`;
+                    actionHTML = `
+                        <button class="btn-icon" style="background:#f1f5f9; border:1px solid #cbd5e1; color:var(--primary); font-size:12px;" onclick="triggerReceipt('${e.id}', 'pdf')">📄 PDF</button>
+                        <button class="btn-icon btn-wa-solid" style="font-size:12px; padding: 4px 8px;" onclick="triggerReceipt('${e.id}', 'wa')">WhatsApp</button>
+                        <button class="btn-icon" style="background:var(--secondary); color:white; font-size:12px;" onclick="openEditLedger('${e.id}')">✏️ Edit</button>
+                    `;
+                }
+
+                timeline.innerHTML += `
+                    <div class="timeline-item" style="border-left: 4px solid ${color==='red'?'#b91c1c':(color==='green'?'#15803d':'#64748b')}">
+                        <div style="display:flex; justify-content:space-between; border-bottom: 1px dashed var(--border); padding-bottom: 8px; margin-bottom: 8px;">
+                            <div class="tl-date">🗓️ ${e.date} ${e.time || ''}</div>
+                            <div class="badge-pill" style="background:#f1f5f9; color:var(--secondary);">${badge}</div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <div class="tl-title">${title}</div>
+                                <div class="tl-desc">${desc}</div>
+                                <div style="margin-top: 8px; font-size: 11px; font-weight:600; color: var(--secondary);">
+                                    Remaining Due: <span style="color:var(--danger)">₹${e.runDue.toLocaleString('en-IN')}</span> &nbsp;|&nbsp; 
+                                    Remaining Adv: <span style="color:var(--success)">₹${e.runAdv.toLocaleString('en-IN')}</span>
+                                </div>
+                            </div>
+                            <div class="tl-amt ${color}">${amtStr}</div>
+                        </div>
+                        ${actionHTML ? `<div class="action-btns-row">${actionHTML}</div>` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        /* Edit Ledger Entry System */
+        function openEditLedger(id) {
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            const entry = ledger.find(l => l.id === id); if(!entry) return;
+            document.getElementById('editLedgerId').value = id;
+            document.getElementById('editLedgerAmt').value = entry.amt;
+            document.getElementById('editLedgerMode').value = entry.mode || 'Cash';
+            document.getElementById('editLedgerNote').value = ''; 
+            document.getElementById('editLedgerModal').style.display = 'flex';
+        }
+        function closeEditLedgerModal() { document.getElementById('editLedgerModal').style.display = 'none'; }
+        function closeEditLedgerModalIfOutside(e) { if(e.target === document.getElementById('editLedgerModal')) closeEditLedgerModal(); }
+        
+        function saveLedgerEdit() {
+            const id = document.getElementById('editLedgerId').value;
+            const newAmt = parseFloat(document.getElementById('editLedgerAmt').value)||0;
+            const newMode = document.getElementById('editLedgerMode').value;
+            const addNote = document.getElementById('editLedgerNote').value.trim();
+            if(newAmt <= 0) { alert("Enter valid amount"); return; }
+
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            const idx = ledger.findIndex(l => l.id === id); if(idx === -1) return;
+            
+            const oldAmt = ledger[idx].amt;
+            let auditText = `[Edited: ₹${oldAmt} -> ₹${newAmt}]`;
+            if(addNote) auditText += ` ${addNote}`;
+            
+            ledger[idx].amt = newAmt;
+            ledger[idx].mode = newMode;
+            ledger[idx].note = ledger[idx].note ? `${ledger[idx].note} | ${auditText}` : auditText;
+            
+            localStorage.setItem('jewelleryLedger', JSON.stringify(ledger));
+            closeEditLedgerModal();
+            loadLedger();
+            loadDashboard(); // balances might have changed
+        }
+
+        /* Receipt Generation System */
+        async function triggerReceipt(id, action) {
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            const entry = ledger.find(l => l.id === id); if(!entry) return;
+
+            const shopName = localStorage.getItem('jewelleryShopName') || 'SHOP NAME';
+            const shopAddr = localStorage.getItem('jewelleryShopAddr') || '';
+            const isAdv = entry.type === 'ADVANCE_RECV';
+
+            // WhatsApp Share
+            if(action === 'wa') {
+                const title = isAdv ? "Advance Payment Receipt" : "Payment Receipt";
+                const msg = `*${shopName}*\n\n${title}\nReceipt No: ${entry.id.slice(-6)}\nDate: ${entry.date}\n\nReceived from: *${entry.cust}*\nAmount: *₹${entry.amt.toLocaleString('en-IN')}*\nMode: ${entry.mode}\n\nThank you! 🙏`;
+                const waLink = `https://wa.me/${entry.mob && entry.mob.length >= 10 ? '91'+entry.mob : ''}?text=${encodeURIComponent(msg)}`;
+                window.open(waLink, '_blank');
+                return;
+            }
+
+            // PDF Generation Setup
+            document.getElementById('r-shopName').innerText = shopName;
+            document.getElementById('r-shopAddr').innerText = shopAddr;
+            document.getElementById('r-title').innerText = isAdv ? "ADVANCE RECEIPT" : "PAYMENT RECEIPT";
+            document.getElementById('r-id').innerText = entry.id.slice(-6);
+            document.getElementById('r-datetime').innerText = `${entry.date} ${entry.time||''}`;
+            document.getElementById('r-custName').innerText = entry.cust;
+            document.getElementById('r-custMob').innerText = entry.mob || 'N/A';
+            document.getElementById('r-mode').innerText = entry.mode || 'Cash';
+            document.getElementById('r-amount').innerText = `₹ ${entry.amt.toLocaleString('en-IN')}`;
+            if(entry.note) { document.getElementById('r-refRow').style.display = 'flex'; document.getElementById('r-note').innerText = entry.note; }
+            else { document.getElementById('r-refRow').style.display = 'none'; }
+
+            const loader = document.getElementById('loadingOverlay'); loader.classList.add('active');
+            try {
+                const printArea = document.getElementById('receipt-print-area'); printArea.style.position = 'static';
+                const canvas = await html2canvas(printArea, { scale: 3, useCORS: true, logging: false });
+                const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                
+                // A5 dimensions
+                const pdfWidth = 148; const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                const pdf = new window.jspdf.jsPDF('p', 'mm', 'a5');
+                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                pdf.save(`Receipt_${entry.cust}_${entry.id.slice(-6)}.pdf`);
+                
+                printArea.style.position = 'fixed'; loader.classList.remove('active');
+            } catch(err) {
+                console.error(err); loader.classList.remove('active'); document.getElementById('receipt-print-area').style.position = 'fixed'; alert("Failed to generate PDF.");
+            }
+        }
+
+        function openPayDueModal(id, amt) {
+            document.getElementById('pdBillId').value = id; document.getElementById('pdPendingAmt').innerText = '₹ ' + amt;
+            document.getElementById('pdAmt').value = amt; document.getElementById('pdNote').value = ''; document.getElementById('payDueModal').style.display = 'flex';
+        }
+        function closePayDueModal() { document.getElementById('payDueModal').style.display = 'none'; }
+        function closePayDueModalIfOutside(e) { if(e.target === document.getElementById('payDueModal')) closePayDueModal(); }
+
+        function saveDuePayment() {
+            const id = document.getElementById('pdBillId').value; const amt = parseFloat(document.getElementById('pdAmt').value)||0;
+            if(amt <= 0) { alert("Enter valid amount!"); return; }
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const bIdx = bills.findIndex(x => x.id == id); if(bIdx === -1) return; const b = bills[bIdx];
+
+            let ledger = JSON.parse(localStorage.getItem('jewelleryLedger') || '[]');
+            ledger.push({
+                id: Date.now().toString(), type: 'DUE_CLEARED', cust: b.cust, mob: b.mob, amt: amt,
+                mode: document.getElementById('pdMode').value, note: document.getElementById('pdNote').value,
+                date: new Date().toISOString().split('T')[0], timestamp: Date.now(), time: new Date().toLocaleTimeString('en-US', {hour12: true, hour:'2-digit', minute:'2-digit'}), refId: id
+            });
+            localStorage.setItem('jewelleryLedger', JSON.stringify(ledger));
+
+            b.paid = (parseFloat(b.paid)||0) + amt; let newBal = (parseFloat(b.netTotal)||0) - b.paid - (parseFloat(b.advUsed)||0);
+            b.balStr = "₹ " + newBal; bills[bIdx] = b; localStorage.setItem('jewelleryBills', JSON.stringify(bills));
+
+            closePayDueModal(); loadSavedBills(document.getElementById('searchName').value); loadDashboard();
+            if(document.getElementById('view-ledger').classList.contains('active')) loadLedger();
+            alert("Payment saved successfully!");
+        }
+
+        /* --- BILLING LOGIC --- */
         function getBillData() {
-            const getItems = (tid) => Array.from(document.querySelectorAll(`#${tid} tbody tr`)).map(r => ({
-                type: r.querySelector('.inp-type').value, name: r.querySelector('.inp-name').value, wt: r.querySelector('.inp-wt').value,
-                pur: r.querySelector('.inp-pur').value, fine: r.querySelector('.out-fine').value, amt: r.querySelector('.out-amt').value
-            })).filter(i=>i.wt);
+            const getItems = (tid) => Array.from(document.querySelectorAll(`#${tid} tbody tr`)).map(r => {
+                const isCustom = r.classList.contains('custom-row');
+                return { isCustom: isCustom, type: r.querySelector('.inp-type').value, name: r.querySelector('.inp-name').value, wt: isCustom ? '-' : r.querySelector('.inp-wt').value,
+                    pur: isCustom ? '-' : r.querySelector('.inp-pur').value, fine: isCustom ? '-' : r.querySelector('.out-fine').value, amt: r.querySelector('.out-amt').value };
+            }).filter(i => i.isCustom ? (i.name || i.amt) : i.wt);
  
             const sumAmt = (arr) => arr.reduce((a, b) => a + (parseFloat(b.amt)||0), 0);
             const saleItems = getItems('saleTable'); const jamaItems = getItems('jamaTable');
  
             return {
-                id: currentEditingBillId || (Date.now() + Math.random().toString()), 
-                inv: document.getElementById('invoiceNo').value, date: document.getElementById('billDate').value,
-                cust: document.getElementById('custName').value, mob: document.getElementById('custMobile').value, addr: document.getElementById('custAddr').value,
-                note: document.getElementById('privateNote').value, rateG: document.getElementById('todaysRate').value, rateS: document.getElementById('silverRate').value,
-                rateK: document.getElementById('kacchaRate').value, rateSK: document.getElementById('kacchaSilverRate').value, 
+                id: currentEditingBillId || (Date.now() + Math.random().toString()), inv: document.getElementById('invoiceNo').value, date: document.getElementById('billDate').value,
+                timestamp: Date.now(), time: new Date().toLocaleTimeString('en-US', {hour12: true, hour:'2-digit', minute:'2-digit'}),
+                cust: document.getElementById('custName').value, mob: document.getElementById('custMobile').value, addr: document.getElementById('custAddr').value, note: document.getElementById('privateNote').value, 
+                rateG: document.getElementById('todaysRate').value, rateS: document.getElementById('silverRate').value, rateK: document.getElementById('kacchaRate').value, rateSK: document.getElementById('kacchaSilverRate').value, 
                 useK: document.getElementById('useKaccha').checked, useSK: document.getElementById('useKacchaSilver').checked, 
-                
-                paid: document.getElementById('cashPaid').value, sale: saleItems, jama: jamaItems,
-                totalSale: sumAmt(saleItems), totalJama: sumAmt(jamaItems), netTotal: sumAmt(saleItems) - sumAmt(jamaItems),
+                paid: document.getElementById('cashPaid').value, 
+                advUsed: (document.getElementById('useAdvanceCb') && document.getElementById('useAdvanceCb').checked) ? (parseFloat(document.getElementById('useAdvanceAmt').value)||0) : 0,
+                sale: saleItems, jama: jamaItems, totalSale: sumAmt(saleItems), totalJama: sumAmt(jamaItems), netTotal: sumAmt(saleItems) - sumAmt(jamaItems),
                 totalStr: document.getElementById('valFinalAmt').innerText, balStr: document.getElementById('valBalance').innerText
             };
         }
@@ -599,79 +1037,57 @@
             document.getElementById('p-shopName').innerText = document.getElementById('shopName').value || 'SHOP NAME';
             document.getElementById('p-shopAddr').innerText = document.getElementById('shopAddr').value || '';
             ['custName','custMobile','custAddr','invNo','date'].forEach(k => document.getElementById('p-'+k).innerText = data[k==='invNo'?'inv':(k==='date'?'date':k==='custName'?'cust':k==='custMobile'?'mob':'addr')]);
- 
             const fill = (id, list) => {
                 const el = document.getElementById(id); el.innerHTML='';
-                list.forEach((i, x) => el.innerHTML+=`<tr><td class="col-sr">${x+1}</td><td class="col-type">${i.type}</td><td class="col-desc">${i.name}</td><td class="col-wt">${i.wt}</td><td class="col-amt">${i.amt}</td></tr>`);
+                list.forEach((i, x) => {
+                    let typeLabel = i.type === 'C' ? 'Custom' : i.type; let wtLabel = i.wt === '-' ? '-' : i.wt;
+                    el.innerHTML+=`<tr><td class="col-sr">${x+1}</td><td class="col-type">${typeLabel}</td><td class="col-desc">${i.name}</td><td class="col-wt">${wtLabel}</td><td class="col-amt">${i.amt}</td></tr>`;
+                });
             };
-            fill('p-saleBody', data.sale); fill('p-jamaBody', data.jama);
-            
-            document.getElementById('p-jamaSection').style.display = data.jama.length ? 'block' : 'none';
+            fill('p-saleBody', data.sale); fill('p-jamaBody', data.jama); document.getElementById('p-jamaSection').style.display = data.jama.length ? 'block' : 'none';
  
-            let rateText = `Gold (10g): ₹ ${data.rateG}`;
-            if(data.rateS) rateText += ` | Silver (1 Kg): ₹ ${data.rateS}`;
-            document.getElementById('p-valRateG').innerText = rateText; 
- 
+            let rateText = `Gold (10g): ₹ ${data.rateG}`; if(data.rateS) rateText += ` | Silver (1 Kg): ₹ ${data.rateS}`; document.getElementById('p-valRateG').innerText = rateText; 
             document.getElementById('p-valSaleTotal').innerText = "₹ " + data.totalSale.toLocaleString('en-IN');
             if(data.totalJama > 0) { document.getElementById('p-rowJamaAmt').style.display = 'table-row'; document.getElementById('p-valJamaTotal').innerText = "- ₹ " + data.totalJama.toLocaleString('en-IN'); } 
             else { document.getElementById('p-rowJamaAmt').style.display = 'none'; }
  
             document.getElementById('p-valGrand').innerText = "₹ " + data.netTotal.toLocaleString('en-IN');
+            if(data.advUsed && data.advUsed > 0) { document.getElementById('p-rowAdvUsed').style.display = 'table-row'; document.getElementById('p-valAdvUsed').innerText = "- ₹ " + data.advUsed.toLocaleString('en-IN'); } 
+            else { document.getElementById('p-rowAdvUsed').style.display = 'none'; }
+
             document.getElementById('p-valPaid').innerText = "₹ " + Math.round(parseFloat(data.paid||0)).toLocaleString('en-IN');
             document.getElementById('p-valBalance').innerText = data.balStr;
         }
  
         async function processBill() {
-            const data = getBillData();
-            if(!data.cust) { alert("Enter Customer Name!"); return; }
- 
+            const data = getBillData(); if(!data.cust) { alert("Enter Customer Name!"); return; }
             let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
-            
-            const existingIndex = bills.findIndex(b => b.id === data.id);
-            if (existingIndex !== -1) {
-                bills[existingIndex] = data;
-            } else {
-                bills.unshift(data);
-            }
-            
-            localStorage.setItem('jewelleryBills', JSON.stringify(bills));
-            loadDashboard(); 
-            
+            const existingIndex = bills.findIndex(b => b.id === data.id); if (existingIndex !== -1) { bills[existingIndex] = data; } else { bills.unshift(data); }
+            localStorage.setItem('jewelleryBills', JSON.stringify(bills)); loadDashboard(); 
             try {
-                preparePrintAreaDOM(data);
-                const printArea = document.getElementById('print-area'); printArea.style.position = 'static';
-                
-                const canvas = await html2canvas(printArea, { scale: 3, useCORS: true, logging: false });
-                const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                preparePrintAreaDOM(data); const printArea = document.getElementById('print-area'); printArea.style.position = 'static';
+                const canvas = await html2canvas(printArea, { scale: 3, useCORS: true, logging: false }); const imgData = canvas.toDataURL('image/jpeg', 1.0);
                 const pdfWidth = 210; const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-                
-                const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
-                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-                pdf.save(data.cust + "_" + data.inv + ".pdf");
-                
-                printArea.style.position = 'fixed';
-                alert(existingIndex !== -1 ? "Bill Updated & Downloaded!" : "Bill Saved & Downloaded!");
-                resetForm(); 
-            } catch(err) {
-                alert("Saved to History, but PDF failed.");
-                document.getElementById('print-area').style.position = 'fixed'; 
-                resetForm();
-            }
+                const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4'); pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight); pdf.save(data.cust + "_" + data.inv + ".pdf");
+                printArea.style.position = 'fixed'; alert(existingIndex !== -1 ? "Bill Updated & Downloaded!" : "Bill Saved & Downloaded!"); resetForm(); 
+            } catch(err) { alert("Saved to History, but PDF failed."); document.getElementById('print-area').style.position = 'fixed'; resetForm(); }
         }
  
         function loadSavedBills(query = '') {
             try {
-                let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
-                const list = document.getElementById('billsList'); list.innerHTML = '';
+                let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const list = document.getElementById('billsList'); list.innerHTML = '';
                 const filtered = bills.filter(b => (b.cust||'').toLowerCase().includes(query.toLowerCase()) || (b.inv||'').toLowerCase().includes(query.toLowerCase()));
- 
                 if (filtered.length === 0) { list.innerHTML = '<div style="text-align:center; padding:20px; color:#999">No bills found.</div>'; return; }
  
                 filtered.forEach(b => {
+                    let bal = (parseFloat(b.netTotal)||0) - (parseFloat(b.paid)||0) - (parseFloat(b.advUsed)||0);
+                    let payBtnHtml = bal > 0 ? `<button class="btn-icon" style="background:#15803d; color:white;" onclick="openPayDueModal('${b.id}', ${bal})" title="Pay Due">💸</button>` : '';
+
                     const div = document.createElement('div'); div.className = 'history-card';
                     div.innerHTML = `
-                        <div class="h-info"><strong>${b.cust}</strong><br><span>${b.date} | ${b.inv}</span><br><span style="color:${(b.balStr||'').includes('-')?'green':'red'}">Due: ${b.balStr}</span></div>
+                        <div class="h-info"><strong>${b.cust}</strong><br><span>${b.date} | ${b.inv}</span><br><span style="color:${bal <= 0 ? 'green':'red'}">Due: ₹ ${bal}</span></div>
                         <div class="h-actions">
+                            ${payBtnHtml}
                             <button class="btn-icon btn-wa-solid" onclick="shareInvoicePDF('${b.id}')" title="Direct Share PDF to WhatsApp">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
@@ -687,20 +1103,15 @@
         }
  
         function searchBills() { loadSavedBills(document.getElementById('searchName').value); }
-        
         function deleteBill(id) {
             if(confirm("Delete this bill?")) {
-                let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
-                bills = bills.filter(b => b.id != id);
-                localStorage.setItem('jewelleryBills', JSON.stringify(bills));
-                loadSavedBills(document.getElementById('searchName').value);
-                loadDashboard();
+                let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); bills = bills.filter(b => b.id != id);
+                localStorage.setItem('jewelleryBills', JSON.stringify(bills)); loadSavedBills(document.getElementById('searchName').value); loadDashboard();
             }
         }
  
         function editBill(id) {
-            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
-            const bill = bills.find(b => b.id == id);
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const bill = bills.find(b => b.id == id);
             if(bill && confirm("Edit this bill?")) {
                 currentEditingBillId = id; 
                 document.getElementById('invoiceNo').value = bill.inv; document.getElementById('billDate').value = bill.date;
@@ -710,57 +1121,47 @@
                 document.getElementById('kacchaRate').value = bill.rateK || ''; document.getElementById('useKacchaSilver').checked = bill.useSK || false; 
                 document.getElementById('kacchaSilverRate').value = bill.rateSK || ''; 
                 toggleKaccha(); document.getElementById('cashPaid').value = bill.paid; document.getElementById('privateNote').value = bill.note || '';
- 
+                
+                if(bill.advUsed) {
+                    document.getElementById('advanceUseContainer').style.display = 'block'; document.getElementById('useAdvanceCb').checked = true;
+                    document.getElementById('advInputRow').style.display = 'block'; document.getElementById('useAdvanceAmt').value = bill.advUsed; document.getElementById('availAdvTxt').innerText = bill.advUsed;
+                } else { document.getElementById('advanceUseContainer').style.display = 'none'; document.getElementById('useAdvanceCb').checked = false; }
+
                 const loadTable = (tid, items) => {
                     const tb = document.querySelector(`#${tid} tbody`); tb.innerHTML='';
-                    if(items && items.length) items.forEach(i => { 
-                        addRow(tid); const r = tb.lastElementChild; 
-                        r.querySelector('.inp-type').value=i.type || 'G'; colorType(r.querySelector('.inp-type'));
-                        r.querySelector('.inp-name').value=i.name; r.querySelector('.inp-wt').value=i.wt; 
-                        r.querySelector('.inp-pur').value=i.pur; r.querySelector('.out-fine').value=i.fine; 
-                    }); else addRow(tid);
+                    if(items && items.length) {
+                        items.forEach(i => { 
+                            if (i.isCustom) { addCustomRow(tid); } else { addRow(tid); }
+                            const r = tb.lastElementChild; r.querySelector('.inp-type').value = i.type || (i.isCustom ? 'C' : 'G'); colorType(r.querySelector('.inp-type'));
+                            r.querySelector('.inp-name').value = i.name; r.querySelector('.out-amt').value = i.amt;
+                            if (!i.isCustom) { r.querySelector('.inp-wt').value = i.wt; r.querySelector('.inp-pur').value = i.pur; r.querySelector('.out-fine').value = i.fine; }
+                        });
+                    } else addRow(tid);
                 };
-                loadTable('saleTable', bill.sale); loadTable('jamaTable', bill.jama);
-                calcAll(); switchView('home');
+                loadTable('saleTable', bill.sale); loadTable('jamaTable', bill.jama); calcAll(); switchView('home');
             }
         }
  
         async function shareInvoicePDF(id) {
-            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
-            const bill = bills.find(b => b.id == id); if(!bill) return;
- 
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const bill = bills.find(b => b.id == id); if(!bill) return;
             const loader = document.getElementById('loadingOverlay'); loader.classList.add('active');
             try {
-                preparePrintAreaDOM(bill);
-                const printArea = document.getElementById('print-area'); printArea.style.position = 'static';
-                const canvas = await html2canvas(printArea, { scale: 2.5, useCORS: true, logging: false });
-                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                preparePrintAreaDOM(bill); const printArea = document.getElementById('print-area'); printArea.style.position = 'static';
+                const canvas = await html2canvas(printArea, { scale: 2.5, useCORS: true, logging: false }); const imgData = canvas.toDataURL('image/jpeg', 0.95);
                 const pdfWidth = 210; const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-                
-                const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
-                pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
-                const pdfBlob = pdf.output('blob');
-                const cleanFileName = `${bill.cust.replace(/\s+/g, '_')}_Invoice.pdf`;
-                const file = new File([pdfBlob], cleanFileName, { type: "application/pdf" });
- 
+                const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4'); pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+                const pdfBlob = pdf.output('blob'); const cleanFileName = `${bill.cust.replace(/\s+/g, '_')}_Invoice.pdf`; const file = new File([pdfBlob], cleanFileName, { type: "application/pdf" });
                 printArea.style.position = 'fixed'; loader.classList.remove('active');
- 
-                if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({ files: [file], title: `Invoice ${bill.inv}`, text: `Dear ${bill.cust}, here is your digital invoice summary.` });
-                } else {
-                    alert("Sharing Feature Unsupported: Browser/Device is restricting file sharing natively. Please ensure application runs on an HTTPS secure link.");
-                }
-            } catch (err) {
-                console.error(err); loader.classList.remove('active'); document.getElementById('print-area').style.position = 'fixed'; alert("Error during background creation sequence.");
-            }
+                if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: `Invoice ${bill.inv}`, text: `Dear ${bill.cust}, here is your digital invoice summary.` }); } 
+                else { alert("Sharing Feature Unsupported natively. Ensure app runs on HTTPS or use desktop."); }
+            } catch (err) { console.error(err); loader.classList.remove('active'); document.getElementById('print-area').style.position = 'fixed'; alert("Error generating PDF."); }
         }
  
         function exportJSONData() {
             try {
-                const exportDataObj = { jewelleryBills: JSON.parse(localStorage.getItem('jewelleryBills') || '[]'), jewelleryShopName: localStorage.getItem('jewelleryShopName') || '', jewelleryShopAddr: localStorage.getItem('jewelleryShopAddr') || '' };
+                const exportDataObj = { jewelleryBills: JSON.parse(localStorage.getItem('jewelleryBills') || '[]'), jewelleryLedger: JSON.parse(localStorage.getItem('jewelleryLedger') || '[]'), jewelleryShopName: localStorage.getItem('jewelleryShopName') || '', jewelleryShopAddr: localStorage.getItem('jewelleryShopAddr') || '' };
                 const dataStr = JSON.stringify(exportDataObj, null, 2); const blob = new Blob([dataStr], { type: 'application/json' });
-                const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url;
-                a.download = `RetailPro_Backup_${new Date().toISOString().split('T')[0]}.json`;
+                const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `RetailPro_Backup_${new Date().toISOString().split('T')[0]}.json`;
                 document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
             } catch(e) { alert("Export failed: " + e.message); }
         }
@@ -771,6 +1172,7 @@
                 try {
                     const importedData = JSON.parse(e.target.result);
                     if (importedData.jewelleryBills !== undefined) localStorage.setItem('jewelleryBills', JSON.stringify(importedData.jewelleryBills));
+                    if (importedData.jewelleryLedger !== undefined) localStorage.setItem('jewelleryLedger', JSON.stringify(importedData.jewelleryLedger));
                     if (importedData.jewelleryShopName !== undefined) { localStorage.setItem('jewelleryShopName', importedData.jewelleryShopName); document.getElementById('shopName').value = importedData.jewelleryShopName; }
                     if (importedData.jewelleryShopAddr !== undefined) { localStorage.setItem('jewelleryShopAddr', importedData.jewelleryShopAddr); document.getElementById('shopAddr').value = importedData.jewelleryShopAddr; }
                     alert("Data Successfully Imported!"); loadSavedBills(); loadDashboard(); event.target.value = ''; 
@@ -779,116 +1181,53 @@
             reader.readAsText(file);
         }
         
-        /* ============================
-           REMINDER MODAL FUNCTIONS
-           ============================ */
-        
+        /* REMINDER MODAL LOGIC */
         let _reminderDueList = [];
- 
         function buildReminderMessage(custName, dueAmt, shopName, invNo, billDate) {
-            const shop = shopName || 'Our Shop';
-            const formattedAmt = Math.round(dueAmt).toLocaleString('en-IN');
-            const formattedDate = billDate ? new Date(billDate).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '';
-            
+            const shop = shopName || 'Our Shop'; const formattedAmt = Math.round(dueAmt).toLocaleString('en-IN'); const formattedDate = billDate ? new Date(billDate).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '';
             return `Namaste ${custName} ji 🙏\n\nAapka ₹${formattedAmt} payment abhi pending hai.\nKripya apna due payment jaldi clear kar dein.\n\nInvoice: ${invNo}\nDate: ${formattedDate}\n\nDhanyavaad 🙏\n- ${shop}`;
         }
  
         function openReminderModal() {
-            document.getElementById('mainMenu').classList.remove('show');
-            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
-            const shopName = localStorage.getItem('jewelleryShopName') || '';
- 
-            _reminderDueList = [];
-            let totalDue = 0;
- 
+            document.getElementById('mainMenu').classList.remove('show'); let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]'); const shopName = localStorage.getItem('jewelleryShopName') || '';
+            _reminderDueList = []; let totalDue = 0;
             bills.forEach(b => {
-                let bal = (parseFloat(b.netTotal) || 0) - (parseFloat(b.paid) || 0);
+                let bal = (parseFloat(b.netTotal) || 0) - (parseFloat(b.paid) || 0) - (parseFloat(b.advUsed) || 0);
                 if (bal > 0) {
-                    let diffDays = 0;
-                    if (b.date) {
-                        let diff = Math.abs(new Date() - new Date(b.date));
-                        diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
-                    }
-                    _reminderDueList.push({ ...b, calculatedBal: bal, diffDays });
-                    totalDue += bal;
+                    let diffDays = 0; if (b.date) { let diff = Math.abs(new Date() - new Date(b.date)); diffDays = Math.floor(diff / (1000 * 60 * 60 * 24)); }
+                    _reminderDueList.push({ ...b, calculatedBal: bal, diffDays }); totalDue += bal;
                 }
             });
- 
-            _reminderDueList.sort((a, b) => b.diffDays - a.diffDays);
- 
-            document.getElementById('reminderTotalBadge').textContent = 'Due: ₹ ' + Math.round(totalDue).toLocaleString('en-IN');
- 
-            const body = document.getElementById('reminderBody');
-            body.innerHTML = '';
+            _reminderDueList.sort((a, b) => b.diffDays - a.diffDays); document.getElementById('reminderTotalBadge').textContent = 'Due: ₹ ' + Math.round(totalDue).toLocaleString('en-IN');
+            const body = document.getElementById('reminderBody'); body.innerHTML = '';
  
             if (_reminderDueList.length === 0) {
-                body.innerHTML = '<div class="reminder-empty">🎉 <strong>Badhiya!</strong><br>Koi pending udhaari nahi hai filhaal.</div>';
-                document.getElementById('btnSendAll').disabled = true;
+                body.innerHTML = '<div class="reminder-empty">🎉 <strong>Badhiya!</strong><br>Koi pending udhaari nahi hai filhaal.</div>'; document.getElementById('btnSendAll').disabled = true;
             } else {
                 document.getElementById('btnSendAll').disabled = false;
-                _reminderDueList.forEach((b, idx) => {
-                    const hasPhone = b.mob && b.mob.toString().trim().length >= 10;
-                    
-                    // Fixed labeling for pending days
-                    const daysText = b.diffDays === 0 ? 'Today' : `${b.diffDays} days pending`;
-                    
-                    // Show strict text indicator when phone is missing
-                    const phoneDisplay = hasPhone ? '📞 +91 ' + b.mob : '📵 No Number Saved';
-                    
-                    const msgEncoded = encodeURIComponent(buildReminderMessage(b.cust, b.calculatedBal, shopName, b.inv, b.date));
-                    const waLink = hasPhone ? `https://wa.me/91${b.mob.toString().trim()}?text=${msgEncoded}` : '#';
- 
-                    const div = document.createElement('div');
-                    div.className = 'reminder-item';
+                _reminderDueList.forEach((b) => {
+                    const hasPhone = b.mob && b.mob.toString().trim().length >= 10; const daysText = b.diffDays === 0 ? 'Today' : `${b.diffDays} days pending`; const phoneDisplay = hasPhone ? '📞 +91 ' + b.mob : '📵 No Number Saved';
+                    const msgEncoded = encodeURIComponent(buildReminderMessage(b.cust, b.calculatedBal, shopName, b.inv, b.date)); const waLink = hasPhone ? `https://wa.me/91${b.mob.toString().trim()}?text=${msgEncoded}` : '#';
+                    const div = document.createElement('div'); div.className = 'reminder-item';
                     div.innerHTML = `
-                        <div class="reminder-customer">
-                            <div class="r-name">${b.cust}</div>
-                            <div class="r-phone">${phoneDisplay}</div>
-                            <div class="r-inv">${b.inv} | ${b.date || '—'}</div>
-                        </div>
+                        <div class="reminder-customer"><div class="r-name">${b.cust}</div><div class="r-phone">${phoneDisplay}</div><div class="r-inv">${b.inv} | ${b.date || '—'}</div></div>
                         <div class="reminder-right">
-                            <div class="r-days">⏱ ${daysText}</div>
-                            <div class="r-amt">₹ ${Math.round(b.calculatedBal).toLocaleString('en-IN')}</div>
-                            <button class="btn-send-reminder${hasPhone ? '' : ' no-phone'}" 
-                                ${hasPhone ? `onclick="window.open('${waLink}','_blank')"` : 'disabled title="No phone number saved"'}>
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-                                ${hasPhone ? 'WhatsApp' : 'No Number'}
-                            </button>
-                        </div>
-                    `;
+                            <div class="r-days">⏱ ${daysText}</div><div class="r-amt">₹ ${Math.round(b.calculatedBal).toLocaleString('en-IN')}</div>
+                            <button class="btn-send-reminder${hasPhone ? '' : ' no-phone'}" ${hasPhone ? `onclick="window.open('${waLink}','_blank')"` : 'disabled title="No phone number saved"'}><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="..."></path></svg>${hasPhone ? 'WhatsApp' : 'No Number'}</button>
+                        </div>`;
                     body.appendChild(div);
                 });
             }
- 
             document.getElementById('reminderModal').classList.add('show');
         }
- 
-        function closeReminderModal() {
-            document.getElementById('reminderModal').classList.remove('show');
-        }
- 
-        function closeReminderModalIfOutside(e) {
-            if (e.target === document.getElementById('reminderModal')) closeReminderModal();
-        }
- 
+        function closeReminderModal() { document.getElementById('reminderModal').classList.remove('show'); }
+        function closeReminderModalIfOutside(e) { if (e.target === document.getElementById('reminderModal')) closeReminderModal(); }
         function sendAllReminders() {
-            const shopName = localStorage.getItem('jewelleryShopName') || '';
-            const withPhone = _reminderDueList.filter(b => b.mob && b.mob.toString().trim().length >= 10);
+            const shopName = localStorage.getItem('jewelleryShopName') || ''; const withPhone = _reminderDueList.filter(b => b.mob && b.mob.toString().trim().length >= 10);
             if (withPhone.length === 0) { alert("Kisi bhi customer ka phone number save nahi hai!"); return; }
-            
             let delay = 0;
-            withPhone.forEach((b) => {
-                setTimeout(() => {
-                    const msgEncoded = encodeURIComponent(buildReminderMessage(b.cust, b.calculatedBal, shopName, b.inv, b.date));
-                    window.open(`https://wa.me/91${b.mob.toString().trim()}?text=${msgEncoded}`, '_blank');
-                }, delay);
-                delay += 800;
-            });
+            withPhone.forEach((b) => { setTimeout(() => { const msgEncoded = encodeURIComponent(buildReminderMessage(b.cust, b.calculatedBal, shopName, b.inv, b.date)); window.open(`https://wa.me/91${b.mob.toString().trim()}?text=${msgEncoded}`, '_blank'); }, delay); delay += 800; });
         }
-        /* ============================
-           END REMINDER MODAL
-           ============================ */
- 
     </script>
 </body>
 </html>
