@@ -8,7 +8,7 @@
     
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
+ 
     <style>
         :root { --primary: #0f172a; --secondary: #334155; --accent: #d97706; --silver: #64748b; --success: #15803d; --danger: #b91c1c; --bg: #f1f5f9; --card-bg: #ffffff; --border: #e2e8f0; --whatsapp: #25D366; }
         body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 0; color: var(--secondary); padding-top: 70px; }
@@ -21,16 +21,16 @@
         .dropdown-menu.show { display: flex; }
         .dropdown-menu button { padding: 12px; border: none; background: white; text-align: left; border-bottom: 1px solid #eee; cursor: pointer; font-size: 14px;}
         .dropdown-menu button:hover { background: #f8fafc; color: var(--accent); }
-
+ 
         .container { max-width: 900px; margin: 20px auto; padding: 0 15px; padding-bottom: 100px; }
         .view-section { display: none; }
         .view-section.active { display: block; animation: fadeIn 0.3s; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
+ 
         .card { background: var(--card-bg); border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); }
         .section-header { margin-bottom: 15px; border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; }
         h2 { margin: 0; color: var(--primary); font-size: 1.1rem; font-weight: 700; }
-
+ 
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
         .full-width { grid-column: 1 / -1; }
         .form-group label { display: block; font-size: 11px; font-weight: 700; color: #64748b; margin-bottom: 5px; text-transform: uppercase; }
@@ -38,28 +38,28 @@
         
         .table-wrapper { overflow-x: auto; margin-bottom: 10px; }
         table { width: 100%; border-collapse: collapse; min-width: 700px; }
-        th { background: #f8fafc; padding: 10px; text-align: left; font-size: 12px; color: #475569; font-weight: 700; }
-        td { padding: 8px; border-bottom: 1px solid var(--border); }
-        td input, td select { width: 100%; padding: 8px; border: 1px solid #e2e8f0; border-radius: 4px; box-sizing: border-box; }
+        th { background: #f8fafc; padding: 10px; text-align: center; font-size: 12px; color: #475569; font-weight: 700; }
+        td { padding: 8px; border-bottom: 1px solid var(--border); text-align: center; }
+        td input, td select { width: 100%; padding: 8px; border: 1px solid #e2e8f0; border-radius: 4px; box-sizing: border-box; text-align: center; text-align-last: center; }
         
         .inp-type { font-weight: bold; }
         .type-gold { color: #d97706; }
         .type-silver { color: #64748b; }
-
+ 
         .btn { padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
         .btn-add { background: #f1f5f9; color: var(--primary); width: 100%; border: 1px dashed #cbd5e1; }
         .btn-del { background: #fee2e2; color: #ef4444; padding: 5px 10px; }
-
+ 
         .settle-box { background: #fffbeb; padding: 15px; border-radius: 8px; border: 1px solid #fcd34d; }
         .settle-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
         .big-total { font-size: 20px; font-weight: 800; color: var(--primary); }
-
+ 
         .kaccha-box { background: #fdf2f8; border: 1px dashed #ec4899; padding: 10px; border-radius: 6px; margin-bottom: 15px; }
         .kaccha-control { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; cursor: pointer; color: #be185d; font-weight: 600;}
         
         .rate-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
         .rate-inp-label { font-size: 10px; font-weight: bold; text-transform: uppercase; margin-bottom: 3px; display: block;}
-
+ 
         .history-card { background: white; border: 1px solid #eee; padding: 15px; margin-bottom: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
         .h-info strong { color: var(--primary); font-size: 15px; }
         .h-info span { font-size: 12px; color: #777; }
@@ -71,7 +71,7 @@
         /* WHATSAPP STYLES */
         .btn-wa-solid { background: #dcfce7; color: #166534; border: 1px solid #86efac; transition: 0.2s;}
         .btn-wa-solid:hover { background: #25D366; color: white; border-color:#25D366; }
-
+ 
         /* DASHBOARD STYLES */
         .dashboard-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
         .dash-card { background: white; padding: 20px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02); text-align: center; }
@@ -87,15 +87,15 @@
         .due-amt { text-align: right; }
         .due-amt .amt { font-size: 16px; font-weight: bold; color: var(--danger); }
         .due-amt .days { font-size: 11px; font-weight: 600; color: #b91c1c; background: #fee2e2; padding: 3px 8px; border-radius: 12px; margin-top: 5px; display: inline-block;}
-
+ 
         /* LOADING OVERLAY */
         .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 3000; justify-content: center; align-items: center; font-weight: bold; font-size: 18px; color: var(--primary); }
         .loading-overlay.active { display: flex; }
-
+ 
         .action-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: white; padding: 15px 20px; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); display: flex; gap: 10px; box-sizing: border-box; z-index: 900; }
         .btn-primary { background: var(--primary); color: white; flex: 2; font-size: 15px; }
         .btn-copy { background: #f1f5f9; color: var(--primary); flex: 1; border: 1px solid #cbd5e1; }
-
+ 
         /* PRINT STYLES */
         #print-area { position: fixed; top: -10000px; left: 0; width: 210mm; min-height: 297mm; background: white; color: #000; font-family: 'Times New Roman', serif; padding: 15mm; box-sizing: border-box; display:flex; flex-direction: column; justify-content: space-between; }
         .p-content { flex: 1; }
@@ -105,13 +105,41 @@
         .p-table td { border: 1px solid #000; padding: 6px; vertical-align: middle; }
         .col-sr { width: 5%; text-align: center; }
         .col-type { width: 10%; text-align: center; font-weight: bold; }
-        .col-desc { width: 50%; text-align: left; } 
-        .col-wt { width: 15%; text-align: right; }
-        .col-amt { width: 20%; text-align: right; font-weight: bold; }
+        .col-desc { width: 50%; text-align: center; } 
+        .col-wt { width: 15%; text-align: center; }
+        .col-amt { width: 20%; text-align: center; font-weight: bold; }
         .p-totals-table { width: 50%; border-collapse: collapse; font-size: 14px; margin-left: auto; }
         .p-totals-table td { padding: 4px; text-align: right; }
         .p-val-box { border: 1px solid #000; font-weight: bold; padding: 2px 5px; display: inline-block; width: 100px; }
-
+ 
+        /* REMINDER MODAL STYLES */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.55); z-index: 2000; justify-content: center; align-items: flex-end; }
+        .modal-overlay.show { display: flex; }
+        .reminder-modal { background: white; width: 100%; max-width: 600px; max-height: 88vh; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; box-shadow: 0 -10px 40px rgba(0,0,0,0.2); animation: slideUp 0.3s ease; overflow: hidden; }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .reminder-header { padding: 20px 20px 15px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+        .reminder-header h2 { margin: 0; font-size: 17px; color: var(--primary); }
+        .reminder-header .total-badge { background: #fef2f2; color: var(--danger); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #fecaca; }
+        .reminder-close { background: #f1f5f9; border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--secondary); }
+        .reminder-body { overflow-y: auto; padding: 15px; flex: 1; }
+        .reminder-item { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 14px 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-left: 4px solid var(--danger); transition: box-shadow 0.2s; }
+        .reminder-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .reminder-customer { flex: 1; min-width: 0; }
+        .reminder-customer .r-name { font-size: 15px; font-weight: 700; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .reminder-customer .r-phone { font-size: 12px; color: var(--silver); margin: 3px 0; }
+        .reminder-customer .r-inv { font-size: 11px; color: #94a3b8; }
+        .reminder-right { text-align: right; flex-shrink: 0; }
+        .reminder-right .r-amt { font-size: 16px; font-weight: 800; color: var(--danger); }
+        .reminder-right .r-days { font-size: 11px; color: #b91c1c; background: #fee2e2; padding: 3px 7px; border-radius: 10px; display: inline-block; margin-bottom: 8px; }
+        .btn-send-reminder { background: #25D366; color: white; border: none; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; transition: background 0.2s; margin-top: 6px; }
+        .btn-send-reminder:hover { background: #1ebe5a; }
+        .btn-send-reminder.no-phone { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+        .reminder-empty { text-align: center; padding: 40px 20px; color: #15803d; background: #f0fdf4; border-radius: 12px; border: 1px solid #bbf7d0; }
+        .reminder-footer { padding: 12px 15px; border-top: 1px solid var(--border); flex-shrink: 0; background: #f8fafc; }
+        .btn-send-all { background: #25D366; color: white; border: none; border-radius: 10px; padding: 13px; width: 100%; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
+        .btn-send-all:hover { background: #1ebe5a; }
+        .btn-send-all:disabled { background: #94a3b8; cursor: not-allowed; }
+ 
         @media(max-width: 600px) { 
             .form-grid { grid-template-columns: 1fr; } 
             .live-clock span { display: none; }
@@ -122,7 +150,7 @@
     </style>
 </head>
 <body>
-
+ 
     <nav class="navbar">
         <div class="nav-logo">💎 Retail Pro</div>
         <div class="live-clock" id="clockDisplay"><span>📅 --/--/----</span> <span>⏰ --:--</span></div>
@@ -133,14 +161,14 @@
                 <button onclick="switchView('home')">🏠 New Bill</button>
                 <button onclick="switchView('history')">📊 Bill History</button>
                 <button onclick="switchView('settings')">⚙️ Settings</button>
+                <button onclick="openReminderModal()" style="color:#d97706; font-weight:700; border-top: 1px solid #eee;">🔔 Reminders</button>
                 <button onclick="resetForm()" style="color:red; border-top: 1px solid #eee;">✨ Clear Form</button>
             </div>
         </div>
     </nav>
-
+ 
     <div class="container">
         
-        <!-- DASHBOARD VIEW -->
         <div id="view-dashboard" class="view-section">
             <div class="card">
                 <div class="section-header"><h2>📊 Business Overview</h2></div>
@@ -157,12 +185,10 @@
                 
                 <h3 style="margin-top: 25px; color: var(--primary); font-size: 16px; border-bottom: 2px solid #eee; padding-bottom: 8px;">⚠️ Pending Payments (Udhaari)</h3>
                 <div class="due-list" id="dashDueList">
-                    <!-- Due items dynamically loaded here -->
-                </div>
+                    </div>
             </div>
         </div>
-
-        <!-- NEW BILL VIEW -->
+ 
         <div id="view-home" class="view-section active">
             <div class="card">
                 <div class="section-header"><h2>Customer Details</h2></div>
@@ -174,7 +200,7 @@
                     <div class="form-group"><label>City</label><input type="text" id="custAddr"></div>
                 </div>
             </div>
-
+ 
             <div class="card">
                 <div class="section-header"><h2 style="color:var(--success)">New Items (Sale)</h2></div>
                 <div class="table-wrapper">
@@ -185,7 +211,7 @@
                 </div>
                 <button class="btn btn-add" onclick="addRow('saleTable')">+ Add Item</button>
             </div>
-
+ 
             <div class="card">
                 <div class="section-header"><h2 style="color:var(--danger)">Old Gold (Jama)</h2></div>
                 <div class="table-wrapper">
@@ -196,7 +222,7 @@
                 </div>
                 <button class="btn btn-add" onclick="addRow('jamaTable')">+ Add Jama</button>
             </div>
-
+ 
             <div class="card">
                 <div class="section-header"><h2>Settlement</h2></div>
                 
@@ -210,7 +236,7 @@
                         <input type="checkbox" id="useKacchaSilver" onchange="toggleKaccha()"> 
                         <span>Kaccha Silver Mode (Calc Old Silver at Diff Rate)</span>
                     </label>
-
+ 
                     <div id="kacchaInputs" style="display:none; margin-top:10px;">
                         <label class="rate-inp-label" style="color:#b91c1c;">Kaccha Gold Rate (10g)</label>
                         <input type="number" id="kacchaRate" placeholder="Enter Gold Kaccha Rate" style="border-color:#ec4899; color:#b91c1c; font-weight:bold; margin-bottom: 10px;" oninput="calcAll()">
@@ -219,7 +245,7 @@
                         <input type="number" id="kacchaSilverRate" placeholder="Enter Silver Kaccha Rate (Kg)" style="border-color:#94a3b8; color:#64748b; font-weight:bold;" oninput="calcAll()">
                     </div>
                 </div>
-
+ 
                 <div class="settle-box">
                     <div class="rate-group">
                         <div>
@@ -231,7 +257,7 @@
                             <input type="number" id="silverRate" placeholder="Silver Rate (Kg)" oninput="calcAll()">
                         </div>
                     </div>
-
+ 
                     <div class="settle-row"><span>Net Fine Wt (Shop Only):</span><strong id="valNetFine">0.000 g</strong></div>
                     
                     <div class="settle-row" style="border-top:1px dashed #d97706; padding-top:10px;">
@@ -254,8 +280,7 @@
                 <button class="btn btn-primary" onclick="processBill()">✅ Save & Print PDF</button>
             </div>
         </div>
-
-        <!-- HISTORY VIEW -->
+ 
         <div id="view-history" class="view-section">
             <div class="card">
                 <div class="section-header"><h2>📚 Bill History</h2></div>
@@ -264,8 +289,7 @@
                 <button class="btn" style="width:100%; margin-top:10px; background:#eee;" onclick="loadSavedBills()">Force Refresh List</button>
             </div>
         </div>
-
-        <!-- SETTINGS VIEW -->
+ 
         <div id="view-settings" class="view-section">
             <div class="card">
                 <h2>Settings</h2>
@@ -273,7 +297,7 @@
                 <div class="form-group" style="margin-top:10px"><label>Address</label><input type="text" id="shopAddr"></div>
                 <button class="btn btn-primary" onclick="saveSettings()" style="width:100%; margin-top:15px">Save</button>
             </div>
-
+ 
             <div class="card">
                 <div class="section-header"><h2 style="color:var(--accent)">💾 Backup & Restore</h2></div>
                 <p style="font-size: 12px; color: #64748b; margin-bottom: 15px;">Download all your bills and settings as a secure JSON file.</p>
@@ -286,11 +310,33 @@
             </div>
         </div>
     </div>
-
-    <!-- LOADING OVERLAY STATUS -->
+ 
+    <div class="modal-overlay" id="reminderModal" onclick="closeReminderModalIfOutside(event)">
+        <div class="reminder-modal">
+            <div class="reminder-header">
+                <div>
+                    <h2>🔔 Send Reminders</h2>
+                    <div style="font-size:12px; color:var(--silver); margin-top:2px;">Udhaari customers with pending balance</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="total-badge" id="reminderTotalBadge">Due: ₹ 0</span>
+                    <button class="reminder-close" onclick="closeReminderModal()">✕</button>
+                </div>
+            </div>
+            <div class="reminder-body" id="reminderBody">
+                </div>
+            <div class="reminder-footer">
+                <button class="btn-send-all" id="btnSendAll" onclick="sendAllReminders()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
+                    </svg>
+                    Send All Reminders via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+ 
     <div id="loadingOverlay" class="loading-overlay">⏳ Generating PDF Invoice & Opening Share Menu...</div>
-
-    <!-- PRINT AREA -->
+ 
     <div id="print-area">
         <div class="p-content">
             <div class="p-header">
@@ -316,12 +362,12 @@
                 </thead>
                 <tbody id="p-saleBody"></tbody>
             </table>
-
+ 
             <div id="p-jamaSection" style="display:none; margin-top:10px;">
                 <strong>Returned Items (Old Gold)</strong>
                 <table class="p-table"><tbody id="p-jamaBody"></tbody></table>
             </div>
-
+ 
             <div style="margin-top:20px;">
                 <table class="p-totals-table">
                     <tr><td>Total Sale Amount:</td><td><span id="p-valSaleTotal"></span></td></tr>
@@ -343,12 +389,15 @@
         </div>
         <div class="rate-footer"></div>
     </div>
-
+ 
     <script>
+        // VARIABLE ADDED TO TRACK EDIT STATE
+        let currentEditingBillId = null;
+
         window.onload = function() {
             initialize();
         };
-
+ 
         function initialize() {
             setInterval(() => {
                 const now = new Date();
@@ -360,7 +409,7 @@
             resetForm();
             loadDashboard(); // Load dashboard stats initially
         }
-
+ 
         function toggleMenu() { document.getElementById('mainMenu').classList.toggle('show'); }
         function switchView(v) { 
             document.querySelectorAll('.view-section').forEach(e => e.classList.remove('active'));
@@ -369,7 +418,7 @@
             if(v === 'history') loadSavedBills();
             if(v === 'dashboard') loadDashboard();
         }
-
+ 
         /* --- DASHBOARD LOGIC --- */
         function loadDashboard() {
             let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
@@ -378,27 +427,20 @@
             let dueBillsArray = [];
             
             bills.forEach(b => {
-                // Calculate actual balance math-wise
                 let bal = (parseFloat(b.netTotal) || 0) - (parseFloat(b.paid) || 0);
-                
                 if (bal > 0) {
                     totalDueAmount += bal;
-                    
-                    // Calculate days due (Aging)
                     let billDate = new Date(b.date);
                     let today = new Date();
                     let diffTime = Math.abs(today - billDate);
                     let diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
-                    
                     dueBillsArray.push({ ...b, calculatedBal: bal, diffDays: diffDays });
                 }
             });
             
-            // Update Dashboard Cards
             document.getElementById('dashTotalBills').innerText = bills.length;
             document.getElementById('dashTotalDue').innerText = "₹ " + totalDueAmount.toLocaleString('en-IN', {maximumFractionDigits: 0});
             
-            // Sort due bills: Oldest first (highest days due)
             dueBillsArray.sort((a, b) => b.diffDays - a.diffDays);
             
             const dueListElement = document.getElementById('dashDueList');
@@ -424,8 +466,7 @@
                 });
             }
         }
-        /* ------------------------ */
-
+ 
         function saveSettings() {
             const name = document.getElementById('shopName').value;
             const addr = document.getElementById('shopAddr').value;
@@ -433,15 +474,16 @@
             localStorage.setItem('jewelleryShopAddr', addr);
             alert("Settings Saved!"); switchView('home');
         }
-
+ 
         function toggleKaccha() {
             const isKacchaGold = document.getElementById('useKaccha').checked;
             const isKacchaSilver = document.getElementById('useKacchaSilver').checked;
             document.getElementById('kacchaInputs').style.display = (isKacchaGold || isKacchaSilver) ? 'block' : 'none';
             calcAll();
         }
-
+ 
         function resetForm() {
+            currentEditingBillId = null; 
             document.getElementById('billDate').value = new Date().toISOString().split("T")[0];
             document.getElementById('invoiceNo').value = "INV-" + Date.now().toString().slice(-6);
             ['custName','custMobile','custAddr','todaysRate','silverRate','kacchaRate','kacchaSilverRate','cashPaid','privateNote'].forEach(i => document.getElementById(i).value = '');
@@ -454,7 +496,7 @@
             addRow('saleTable');
             calcAll();
         }
-
+ 
         function addRow(tid) {
             const tr = document.createElement('tr');
             tr.innerHTML = `<td>
@@ -480,18 +522,18 @@
             const kacchaRateRaw = parseFloat(document.getElementById('kacchaRate').value) || 0;
             const silverRateRaw = parseFloat(document.getElementById('silverRate').value) || 0;
             const kacchaSilverRateRaw = parseFloat(document.getElementById('kacchaSilverRate').value) || 0;
-
+ 
             const displayRatePerGm = displayRateRaw / 10;
             const kacchaRatePerGm = kacchaRateRaw / 10;
             const displaySilverRatePerGm = silverRateRaw / 1000; 
             const kacchaSilverRatePerGm = kacchaSilverRateRaw / 1000; 
-
+ 
             const useKacchaGold = document.getElementById('useKaccha').checked;
             const useKacchaSilver = document.getElementById('useKacchaSilver').checked;
             
             const jamaGoldRateToUse = (useKacchaGold && kacchaRateRaw > 0) ? kacchaRatePerGm : displayRatePerGm;
             const jamaSilverRateToUse = (useKacchaSilver && kacchaSilverRateRaw > 0) ? kacchaSilverRatePerGm : displaySilverRatePerGm;
-
+ 
             const processTable = (tid, goldRateForThisTable) => {
                 let fineSum = 0; let amtSum = 0;
                 document.querySelectorAll(`#${tid} tbody tr`).forEach(row => {
@@ -510,13 +552,13 @@
                 });
                 return { fine: fineSum, amt: amtSum };
             };
-
+ 
             const sale = processTable('saleTable', displayRatePerGm);
             const jama = processTable('jamaTable', jamaGoldRateToUse);
-
+ 
             const netFine = sale.fine - jama.fine;
             const netAmt = sale.amt - jama.amt;
-
+ 
             const paid = Math.round(parseFloat(document.getElementById('cashPaid').value)||0);
             const balance = netAmt - paid;
             
@@ -524,23 +566,24 @@
             document.getElementById('valFinalAmt').innerText = "₹ " + netAmt.toLocaleString('en-IN', {maximumFractionDigits: 0});
             document.getElementById('valBalance').innerText = "₹ " + balance.toLocaleString('en-IN', {maximumFractionDigits: 0});
         }
-
+ 
         function copySummary() {
             const txt = `Bill: ${document.getElementById('valFinalAmt').innerText}\nDue: ${document.getElementById('valBalance').innerText}\nThanks!`;
             navigator.clipboard.writeText(txt).then(() => alert("Copied!"));
         }
-
+ 
         function getBillData() {
             const getItems = (tid) => Array.from(document.querySelectorAll(`#${tid} tbody tr`)).map(r => ({
                 type: r.querySelector('.inp-type').value, name: r.querySelector('.inp-name').value, wt: r.querySelector('.inp-wt').value,
                 pur: r.querySelector('.inp-pur').value, fine: r.querySelector('.out-fine').value, amt: r.querySelector('.out-amt').value
             })).filter(i=>i.wt);
-
+ 
             const sumAmt = (arr) => arr.reduce((a, b) => a + (parseFloat(b.amt)||0), 0);
             const saleItems = getItems('saleTable'); const jamaItems = getItems('jamaTable');
-
+ 
             return {
-                id: Date.now() + Math.random().toString(), inv: document.getElementById('invoiceNo').value, date: document.getElementById('billDate').value,
+                id: currentEditingBillId || (Date.now() + Math.random().toString()), 
+                inv: document.getElementById('invoiceNo').value, date: document.getElementById('billDate').value,
                 cust: document.getElementById('custName').value, mob: document.getElementById('custMobile').value, addr: document.getElementById('custAddr').value,
                 note: document.getElementById('privateNote').value, rateG: document.getElementById('todaysRate').value, rateS: document.getElementById('silverRate').value,
                 rateK: document.getElementById('kacchaRate').value, rateSK: document.getElementById('kacchaSilverRate').value, 
@@ -551,12 +594,12 @@
                 totalStr: document.getElementById('valFinalAmt').innerText, balStr: document.getElementById('valBalance').innerText
             };
         }
-
+ 
         function preparePrintAreaDOM(data) {
             document.getElementById('p-shopName').innerText = document.getElementById('shopName').value || 'SHOP NAME';
             document.getElementById('p-shopAddr').innerText = document.getElementById('shopAddr').value || '';
             ['custName','custMobile','custAddr','invNo','date'].forEach(k => document.getElementById('p-'+k).innerText = data[k==='invNo'?'inv':(k==='date'?'date':k==='custName'?'cust':k==='custMobile'?'mob':'addr')]);
-
+ 
             const fill = (id, list) => {
                 const el = document.getElementById(id); el.innerHTML='';
                 list.forEach((i, x) => el.innerHTML+=`<tr><td class="col-sr">${x+1}</td><td class="col-type">${i.type}</td><td class="col-desc">${i.name}</td><td class="col-wt">${i.wt}</td><td class="col-amt">${i.amt}</td></tr>`);
@@ -564,28 +607,35 @@
             fill('p-saleBody', data.sale); fill('p-jamaBody', data.jama);
             
             document.getElementById('p-jamaSection').style.display = data.jama.length ? 'block' : 'none';
-
+ 
             let rateText = `Gold (10g): ₹ ${data.rateG}`;
             if(data.rateS) rateText += ` | Silver (1 Kg): ₹ ${data.rateS}`;
             document.getElementById('p-valRateG').innerText = rateText; 
-
+ 
             document.getElementById('p-valSaleTotal').innerText = "₹ " + data.totalSale.toLocaleString('en-IN');
             if(data.totalJama > 0) { document.getElementById('p-rowJamaAmt').style.display = 'table-row'; document.getElementById('p-valJamaTotal').innerText = "- ₹ " + data.totalJama.toLocaleString('en-IN'); } 
             else { document.getElementById('p-rowJamaAmt').style.display = 'none'; }
-
+ 
             document.getElementById('p-valGrand').innerText = "₹ " + data.netTotal.toLocaleString('en-IN');
             document.getElementById('p-valPaid').innerText = "₹ " + Math.round(parseFloat(data.paid||0)).toLocaleString('en-IN');
             document.getElementById('p-valBalance').innerText = data.balStr;
         }
-
+ 
         async function processBill() {
             const data = getBillData();
             if(!data.cust) { alert("Enter Customer Name!"); return; }
-
+ 
             let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
-            bills.unshift(data);
+            
+            const existingIndex = bills.findIndex(b => b.id === data.id);
+            if (existingIndex !== -1) {
+                bills[existingIndex] = data;
+            } else {
+                bills.unshift(data);
+            }
+            
             localStorage.setItem('jewelleryBills', JSON.stringify(bills));
-            loadDashboard(); // Refresh dashboard stats
+            loadDashboard(); 
             
             try {
                 preparePrintAreaDOM(data);
@@ -600,29 +650,28 @@
                 pdf.save(data.cust + "_" + data.inv + ".pdf");
                 
                 printArea.style.position = 'fixed';
-                alert("Bill Saved & Downloaded!");
-                resetForm();
+                alert(existingIndex !== -1 ? "Bill Updated & Downloaded!" : "Bill Saved & Downloaded!");
+                resetForm(); 
             } catch(err) {
                 alert("Saved to History, but PDF failed.");
                 document.getElementById('print-area').style.position = 'fixed'; 
                 resetForm();
             }
         }
-
+ 
         function loadSavedBills(query = '') {
             try {
                 let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
                 const list = document.getElementById('billsList'); list.innerHTML = '';
                 const filtered = bills.filter(b => (b.cust||'').toLowerCase().includes(query.toLowerCase()) || (b.inv||'').toLowerCase().includes(query.toLowerCase()));
-
+ 
                 if (filtered.length === 0) { list.innerHTML = '<div style="text-align:center; padding:20px; color:#999">No bills found.</div>'; return; }
-
+ 
                 filtered.forEach(b => {
                     const div = document.createElement('div'); div.className = 'history-card';
                     div.innerHTML = `
                         <div class="h-info"><strong>${b.cust}</strong><br><span>${b.date} | ${b.inv}</span><br><span style="color:${(b.balStr||'').includes('-')?'green':'red'}">Due: ${b.balStr}</span></div>
                         <div class="h-actions">
-                            <!-- SVG WHATSAPP ICON -->
                             <button class="btn-icon btn-wa-solid" onclick="shareInvoicePDF('${b.id}')" title="Direct Share PDF to WhatsApp">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/>
@@ -636,7 +685,7 @@
                 });
             } catch(e) { console.error(e); }
         }
-
+ 
         function searchBills() { loadSavedBills(document.getElementById('searchName').value); }
         
         function deleteBill(id) {
@@ -645,14 +694,15 @@
                 bills = bills.filter(b => b.id != id);
                 localStorage.setItem('jewelleryBills', JSON.stringify(bills));
                 loadSavedBills(document.getElementById('searchName').value);
-                loadDashboard(); // update dashboard
+                loadDashboard();
             }
         }
-
+ 
         function editBill(id) {
             let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
             const bill = bills.find(b => b.id == id);
             if(bill && confirm("Edit this bill?")) {
+                currentEditingBillId = id; 
                 document.getElementById('invoiceNo').value = bill.inv; document.getElementById('billDate').value = bill.date;
                 document.getElementById('custName').value = bill.cust; document.getElementById('custMobile').value = bill.mob;
                 document.getElementById('custAddr').value = bill.addr; document.getElementById('todaysRate').value = bill.rateG || '';
@@ -660,7 +710,7 @@
                 document.getElementById('kacchaRate').value = bill.rateK || ''; document.getElementById('useKacchaSilver').checked = bill.useSK || false; 
                 document.getElementById('kacchaSilverRate').value = bill.rateSK || ''; 
                 toggleKaccha(); document.getElementById('cashPaid').value = bill.paid; document.getElementById('privateNote').value = bill.note || '';
-
+ 
                 const loadTable = (tid, items) => {
                     const tb = document.querySelector(`#${tid} tbody`); tb.innerHTML='';
                     if(items && items.length) items.forEach(i => { 
@@ -674,11 +724,11 @@
                 calcAll(); switchView('home');
             }
         }
-
+ 
         async function shareInvoicePDF(id) {
             let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
             const bill = bills.find(b => b.id == id); if(!bill) return;
-
+ 
             const loader = document.getElementById('loadingOverlay'); loader.classList.add('active');
             try {
                 preparePrintAreaDOM(bill);
@@ -692,9 +742,9 @@
                 const pdfBlob = pdf.output('blob');
                 const cleanFileName = `${bill.cust.replace(/\s+/g, '_')}_Invoice.pdf`;
                 const file = new File([pdfBlob], cleanFileName, { type: "application/pdf" });
-
+ 
                 printArea.style.position = 'fixed'; loader.classList.remove('active');
-
+ 
                 if (navigator.canShare && navigator.canShare({ files: [file] })) {
                     await navigator.share({ files: [file], title: `Invoice ${bill.inv}`, text: `Dear ${bill.cust}, here is your digital invoice summary.` });
                 } else {
@@ -704,7 +754,7 @@
                 console.error(err); loader.classList.remove('active'); document.getElementById('print-area').style.position = 'fixed'; alert("Error during background creation sequence.");
             }
         }
-
+ 
         function exportJSONData() {
             try {
                 const exportDataObj = { jewelleryBills: JSON.parse(localStorage.getItem('jewelleryBills') || '[]'), jewelleryShopName: localStorage.getItem('jewelleryShopName') || '', jewelleryShopAddr: localStorage.getItem('jewelleryShopAddr') || '' };
@@ -714,7 +764,7 @@
                 document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
             } catch(e) { alert("Export failed: " + e.message); }
         }
-
+ 
         function importJSONData(event) {
             const file = event.target.files[0]; if (!file) return; const reader = new FileReader();
             reader.onload = function(e) {
@@ -728,6 +778,117 @@
             };
             reader.readAsText(file);
         }
+        
+        /* ============================
+           REMINDER MODAL FUNCTIONS
+           ============================ */
+        
+        let _reminderDueList = [];
+ 
+        function buildReminderMessage(custName, dueAmt, shopName, invNo, billDate) {
+            const shop = shopName || 'Our Shop';
+            const formattedAmt = Math.round(dueAmt).toLocaleString('en-IN');
+            const formattedDate = billDate ? new Date(billDate).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '';
+            
+            return `Namaste ${custName} ji 🙏\n\nAapka ₹${formattedAmt} payment abhi pending hai.\nKripya apna due payment jaldi clear kar dein.\n\nInvoice: ${invNo}\nDate: ${formattedDate}\n\nDhanyavaad 🙏\n- ${shop}`;
+        }
+ 
+        function openReminderModal() {
+            document.getElementById('mainMenu').classList.remove('show');
+            let bills = JSON.parse(localStorage.getItem('jewelleryBills') || '[]');
+            const shopName = localStorage.getItem('jewelleryShopName') || '';
+ 
+            _reminderDueList = [];
+            let totalDue = 0;
+ 
+            bills.forEach(b => {
+                let bal = (parseFloat(b.netTotal) || 0) - (parseFloat(b.paid) || 0);
+                if (bal > 0) {
+                    let diffDays = 0;
+                    if (b.date) {
+                        let diff = Math.abs(new Date() - new Date(b.date));
+                        diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    }
+                    _reminderDueList.push({ ...b, calculatedBal: bal, diffDays });
+                    totalDue += bal;
+                }
+            });
+ 
+            _reminderDueList.sort((a, b) => b.diffDays - a.diffDays);
+ 
+            document.getElementById('reminderTotalBadge').textContent = 'Due: ₹ ' + Math.round(totalDue).toLocaleString('en-IN');
+ 
+            const body = document.getElementById('reminderBody');
+            body.innerHTML = '';
+ 
+            if (_reminderDueList.length === 0) {
+                body.innerHTML = '<div class="reminder-empty">🎉 <strong>Badhiya!</strong><br>Koi pending udhaari nahi hai filhaal.</div>';
+                document.getElementById('btnSendAll').disabled = true;
+            } else {
+                document.getElementById('btnSendAll').disabled = false;
+                _reminderDueList.forEach((b, idx) => {
+                    const hasPhone = b.mob && b.mob.toString().trim().length >= 10;
+                    
+                    // Fixed labeling for pending days
+                    const daysText = b.diffDays === 0 ? 'Today' : `${b.diffDays} days pending`;
+                    
+                    // Show strict text indicator when phone is missing
+                    const phoneDisplay = hasPhone ? '📞 +91 ' + b.mob : '📵 No Number Saved';
+                    
+                    const msgEncoded = encodeURIComponent(buildReminderMessage(b.cust, b.calculatedBal, shopName, b.inv, b.date));
+                    const waLink = hasPhone ? `https://wa.me/91${b.mob.toString().trim()}?text=${msgEncoded}` : '#';
+ 
+                    const div = document.createElement('div');
+                    div.className = 'reminder-item';
+                    div.innerHTML = `
+                        <div class="reminder-customer">
+                            <div class="r-name">${b.cust}</div>
+                            <div class="r-phone">${phoneDisplay}</div>
+                            <div class="r-inv">${b.inv} | ${b.date || '—'}</div>
+                        </div>
+                        <div class="reminder-right">
+                            <div class="r-days">⏱ ${daysText}</div>
+                            <div class="r-amt">₹ ${Math.round(b.calculatedBal).toLocaleString('en-IN')}</div>
+                            <button class="btn-send-reminder${hasPhone ? '' : ' no-phone'}" 
+                                ${hasPhone ? `onclick="window.open('${waLink}','_blank')"` : 'disabled title="No phone number saved"'}>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                                ${hasPhone ? 'WhatsApp' : 'No Number'}
+                            </button>
+                        </div>
+                    `;
+                    body.appendChild(div);
+                });
+            }
+ 
+            document.getElementById('reminderModal').classList.add('show');
+        }
+ 
+        function closeReminderModal() {
+            document.getElementById('reminderModal').classList.remove('show');
+        }
+ 
+        function closeReminderModalIfOutside(e) {
+            if (e.target === document.getElementById('reminderModal')) closeReminderModal();
+        }
+ 
+        function sendAllReminders() {
+            const shopName = localStorage.getItem('jewelleryShopName') || '';
+            const withPhone = _reminderDueList.filter(b => b.mob && b.mob.toString().trim().length >= 10);
+            if (withPhone.length === 0) { alert("Kisi bhi customer ka phone number save nahi hai!"); return; }
+            
+            let delay = 0;
+            withPhone.forEach((b) => {
+                setTimeout(() => {
+                    const msgEncoded = encodeURIComponent(buildReminderMessage(b.cust, b.calculatedBal, shopName, b.inv, b.date));
+                    window.open(`https://wa.me/91${b.mob.toString().trim()}?text=${msgEncoded}`, '_blank');
+                }, delay);
+                delay += 800;
+            });
+        }
+        /* ============================
+           END REMINDER MODAL
+           ============================ */
+ 
     </script>
 </body>
 </html>
